@@ -11,4 +11,15 @@ O projeto abrange quatro etapas de desenvolvimento:
 - `APP Nativo` Implementação de uma aplicação de usuário para o sistema Android customizado.
   - App para visualizar as leituras dos sensores e para emitir notificações caso a qualidade do ar esteja em níveis perigosos a saúde humana.
 
-### Sobre
+## Sobre o Projeto
+### O QUE É?
+Uma estação de monitoramento da qualidade do ar baseada em hardware ESP32, equipada com sensores de partículas (SDS011 - PM2.5/PM10), gases inflamáveis (MQ2), gás tóxico (MQ7, Monóxido de Carbono - CO), e, temperatura e umidade (DHT11). E, integrada como um recurso nativo do sistema Android (AOSP).
+
+### POR QUE?
+Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema através da API padrão `SensorManager`. Isso habilita o desenvolvimento de apps de saúde, automação residencial e alertas nativos sem depender de SDKs proprietários ou apps externos.
+
+### COMO FUNCIONA
+- **Coleta**: ESP32 lê sensores continuamente.
+- **Transporte**: Envio serial via USB (CDC/ACM) ou Wi-Fi.
+- **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
+- **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
