@@ -35,14 +35,14 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 - **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
 - **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
 
-## Firmware
+## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
-## HAL
+## <a id="HAL"></a><img width="24" height="24" src="https://img.icons8.com/ios-filled/50/sheets.png" alt="sheets"/> HAL
 
-## App
+## <a id="App"></a><img width="24" height="24" src="https://img.icons8.com/ios-filled/50/apple-app-store--v2.png" alt="apple-app-store--v2"/> App
 
-## <a id="desenvolvedores">![](https://img.icons8.com/ios-glyphs/24/conference--v1.png)  Desenvolvedores
-Equipe de desenvolvedores, suas resposabilidades e contribuições.
+## <a id="desenvolvedores"></a> ![](https://img.icons8.com/ios-glyphs/24/conference--v1.png) Desenvolvedores
+Equipe de desenvolvedores, suas responsabilidades e contribuições.
 
 
 <img width="64" height="64" src="https://img.icons8.com/color/64/badge.png" alt="badge"/>
