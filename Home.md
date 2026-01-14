@@ -22,7 +22,7 @@ O projeto abrange quatro etapas de desenvolvimento:
 - `APP Nativo` Implementação de uma aplicação de usuário para o sistema Android customizado.
   - App para visualizar as leituras dos sensores e para emitir notificações caso a qualidade do ar esteja em níveis perigosos a saúde humana.
 
-## <a id="Sobre"></a> Sobre o Projeto
+## <a id="Sobre"></a> <img width="24" height="24" src="https://img.icons8.com/material/24/about--v1.png" alt="about--v1"/> Sobre o Projeto
 ### O QUE É?
 Uma estação de monitoramento da qualidade do ar baseada em hardware ESP32, equipada com sensores de partículas (SDS011 - PM2.5/PM10), gases inflamáveis (MQ2), gás tóxico (MQ7, Monóxido de Carbono - CO), e, temperatura e umidade (DHT11). E, integrada como um recurso nativo do sistema Android (AOSP).
 
@@ -44,6 +44,19 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 ## <a id="desenvolvedores"></a> ![](https://img.icons8.com/ios-glyphs/24/conference--v1.png) Desenvolvedores
 Equipe de desenvolvedores, suas responsabilidades e contribuições.
 
+<img height="256" alt="card-CB" src="https://github.com/user-attachments/assets/3e39da40-7f0d-4da6-9263-94b50530c113" />
 
-<img width="64" height="64" src="https://img.icons8.com/color/64/badge.png" alt="badge"/>
+### Carlos Bruno Oliveira Lopes
+
+<img height="256" alt="card-Vicente" src="https://github.com/user-attachments/assets/04983d18-e78c-4e07-bd7a-378ce2a572b8" />
+
+### Vicente Farias Neto
+
+<img height="256" alt="card-Felipe" src="https://github.com/user-attachments/assets/a1bbcdb7-53cd-4a27-bcc5-8eec5d8c9fd1" />
+
+### Felipe Da Silva Vieira
+
+<img height="256" alt="card-Josinel" src="https://github.com/user-attachments/assets/9f0cb74d-5dbf-41a6-ad53-90f4d420f95d" />
+
+### Josinel Da Silva Galucio
 
