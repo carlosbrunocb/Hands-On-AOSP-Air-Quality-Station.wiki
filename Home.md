@@ -1,4 +1,8 @@
 # **![Ícone do IoT](https://img.icons8.com/material/24/android-os--v1.png) [DevTitans] Equipe 01:  Hands-On Air Quality Station**
+> [Introdução](#Introdução)
+> [Firmware](#Firmware)
+> [HAL](#HAL)
+> [App](#App)
 
 # Introdução
 Repositório do projeto de desenvolvimento e implementação da estação de monitoramento da qualidade do ar integrado ao sistema Android (AOSP). 
@@ -23,3 +27,9 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 - **Transporte**: Envio serial via USB (CDC/ACM) ou Wi-Fi.
 - **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
 - **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
+
+# Firmware
+
+# HAL
+
+# APP
