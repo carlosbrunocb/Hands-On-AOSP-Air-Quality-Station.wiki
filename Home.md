@@ -1,8 +1,15 @@
 # **![Ícone do IoT](https://img.icons8.com/material/24/android-os--v1.png) [DevTitans] Equipe 01:  Hands-On Air Quality Station**
 > [Introdução](#Introdução)
+
+> [Sobre](#Sobre)
+
 > [Firmware](#Firmware)
+
 > [HAL](#HAL)
+
 > [App](#App)
+
+> [Desenvolvedores](#desenvolvedores)
 
 # Introdução
 Repositório do projeto de desenvolvimento e implementação da estação de monitoramento da qualidade do ar integrado ao sistema Android (AOSP). 
@@ -15,7 +22,7 @@ O projeto abrange quatro etapas de desenvolvimento:
 - `APP Nativo` Implementação de uma aplicação de usuário para o sistema Android customizado.
   - App para visualizar as leituras dos sensores e para emitir notificações caso a qualidade do ar esteja em níveis perigosos a saúde humana.
 
-## Sobre o Projeto
+## <a id="Sobre"></a> Sobre o Projeto
 ### O QUE É?
 Uma estação de monitoramento da qualidade do ar baseada em hardware ESP32, equipada com sensores de partículas (SDS011 - PM2.5/PM10), gases inflamáveis (MQ2), gás tóxico (MQ7, Monóxido de Carbono - CO), e, temperatura e umidade (DHT11). E, integrada como um recurso nativo do sistema Android (AOSP).
 
@@ -28,8 +35,15 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 - **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
 - **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
 
-# Firmware
+## Firmware
 
-# HAL
+## HAL
 
-# APP
+## App
+
+## <a id="desenvolvedores">![](https://img.icons8.com/ios-glyphs/24/conference--v1.png)  Desenvolvedores
+Equipe de desenvolvedores, suas resposabilidades e contribuições.
+
+
+<img width="64" height="64" src="https://img.icons8.com/color/64/badge.png" alt="badge"/>
+
