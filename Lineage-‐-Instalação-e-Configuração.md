@@ -1,1 +1,1 @@
-Ainda é fase experimental, aprendendo a mexer nisso aqui!
+Introdução: O que é o LineageOS.
