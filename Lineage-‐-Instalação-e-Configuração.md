@@ -11,8 +11,8 @@ Para desenvolvedores e engenheiros de sistemas embarcados, o LineageOS é freque
 
 Principais características técnicas:
 
-Base AOSP: Segue rigorosamente o ciclo de lançamentos do Google, mantendo compatibilidade com as APIs e definições de segurança mais recentes.
+- `BASE AOSP` Segue rigorosamente o ciclo de lançamentos do Google, mantendo compatibilidade com as APIs e definições de segurança mais recentes.
 
-Vendor Agnostic: Reduz a dependência de bloatwares e customizações pesadas de fabricantes (OEMs), entregando uma experiência próxima ao "Android Puro".
+- `Vendor Agnostic` Reduz a dependência de bloatwares e customizações pesadas de fabricantes (OEMs), entregando uma experiência próxima ao "Android Puro".
 
-Trust Interface: Implementa ferramentas centralizadas de gerenciamento de permissões e privacidade que oferecem controle granular sobre o acesso dos aplicativos aos recursos de hardware. 
+- `Trust Interface` Implementa ferramentas centralizadas de gerenciamento de permissões e privacidade que oferecem controle granular sobre o acesso dos aplicativos aos recursos de hardware. 
