@@ -1,6 +1,6 @@
 > [Introdução](#Introdução)
 
-> [Sobre](#Sobre)
+> [Instalação](#Instalação)
 
 # Introdução
 O LineageOS é uma distribuição de sistema operacional livre e de código aberto para dispositivos móveis, construída diretamente sobre a base do Android Open Source Project (AOSP). Surgido em 2016 como sucessor espiritual do projeto CyanogenMod, o LineageOS consolidou-se como a maior e mais popular ROM customizada do cenário Android, servindo como referência para desenvolvimento independente de firmware.
