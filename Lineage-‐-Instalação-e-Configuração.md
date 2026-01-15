@@ -18,3 +18,28 @@ Principais características técnicas:
 - `Trust Interface` Implementa ferramentas centralizadas de gerenciamento de permissões e privacidade que oferecem controle granular sobre o acesso dos aplicativos aos recursos de hardware. 
 
 # Instalação
+
+Para realizar o download do repositório no desktop, é importante que o usuário cumpra os seguintes requisitos de hardware:
+
+- `Sistema operacional` Ubuntu 64bits
+
+- `Tamanho do disco` 130GB
+
+- `Memoria RAM` 16GB livres, caso queira, é possível utilizar memória de swap.
+
+Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
+
+mkdir -p ~/bin
+
+mkdir -p ~/android/lineage
+
+Para iniciar o repositório, digite:
+
+cd ~/android/lineage
+
+repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
+
+Este comando irá baixar todos os arquivos do diretório repo, a tag --depth=1 indica que vamos usar apenas a último commit de cada repositório Git. Para este caso, iremos utilizar a versão 23.0 do Lineage.
+
+
+
