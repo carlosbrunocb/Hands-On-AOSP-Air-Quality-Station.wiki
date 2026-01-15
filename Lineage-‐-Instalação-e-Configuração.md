@@ -1,1 +1,3 @@
-Introdução: O que é o LineageOS.
+> [Introdução](#Introdução)
+
+> [Sobre](#Sobre)
