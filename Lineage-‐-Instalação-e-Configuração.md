@@ -19,13 +19,7 @@ Principais características técnicas:
 
 # Instalação
 
-Para realizar o download do repositório no desktop, é importante que o usuário cumpra os seguintes requisitos de hardware:
-
-- `Sistema operacional` Ubuntu 64bits
-
-- `Tamanho do disco` 130GB
-
-- `Memoria RAM` 16GB livres, caso queira, é possível utilizar memória de swap.
+Para realizar o download do repositório no desktop, é importante que o usuário cumpra os seguintes requisitos de hardware apresentados anteriormente.
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 
