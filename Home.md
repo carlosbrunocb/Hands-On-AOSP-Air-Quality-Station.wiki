@@ -115,7 +115,7 @@ Processo executado para deixar o diretório local com o mesmo código do servido
 repo sync -c -j$(nproc)
 ```
 
-#### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
+### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
 Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
 ```bash
 cd ~/android/lineage23
@@ -129,7 +129,7 @@ lunch lineage_sdk_phone_x86_64-ap2a-userdebug
 ```
 **`Notas:`** O comando `lunch` seleciona o produto de destino que será trabalhado na sessão do terminal. Portanto, é configurado uma série de variáveis de ambiente do seu terminal relacionadas ao dispositivo selecionado.
 
-#### Compilação e execução do LineageOS/AOSP pelo emulador
+### 6. Compilação e execução do LineageOS/AOSP pelo emulador
 Para compilar execute o comando:
 ```bash
 m
