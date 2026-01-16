@@ -125,7 +125,7 @@ source build/envsetup.sh
 
 Selecione o produto (versão do Android) que será executado pelo emulador:
 ```bash
-lunch lineage_sdk_phone_x86_64-ap2a-userdebug
+lunch lineage_sdk_phone_x86_64-bp2a-userdebug
 ```
 **`Notas:`** O comando `lunch` seleciona o produto de destino que será trabalhado na sessão do terminal. Portanto, é configurado uma série de variáveis de ambiente do seu terminal relacionadas ao dispositivo selecionado.
 
