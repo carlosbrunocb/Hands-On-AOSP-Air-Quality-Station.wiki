@@ -39,7 +39,7 @@ repo sync
 ```
 Nesta etapa, será baixado o AOSP inteiro, o que leva um bom tempo. Siga os próximos passos apenas depois de terminar o download.
 
-Após realizar o download, podemos verificar que a sua estrutura é parecido com um a de AOSP genérico, disponibilizado pela Google. Porém, algumas ferramentas utilizadas pelos usuários e definidas pelo source build/envsetup.sh são bem diferentes.
+Após realizar o download, podemos verificar que a sua estrutura é parecido com um a de um AOSP genérico, disponibilizado pela Google. Porém, algumas ferramentas utilizadas pelos usuários e definidas pelo source build/envsetup.sh são bem diferentes.
 
 Para que possamos utilizar o smartphone Motorola G100, devemos utilizar o seguinte comando:
 ```sh
