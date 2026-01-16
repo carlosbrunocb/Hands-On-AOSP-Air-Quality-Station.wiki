@@ -3,7 +3,7 @@
 
 > [Sobre](#Sobre)
 
-> [Setup](#Setup e Configuração do Sistema)
+> [Setup e Configuração do Sistema](#Setup)
 
 > [Firmware](#Firmware)
 
@@ -37,7 +37,7 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 - **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
 - **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
 
-## <a id="Setup"></a> Setup e Configuração do Sistema
+## <a id="Setup"></a> <img width="24" src="https://img.icons8.com/ios-filled/50/sync-settings.png" alt="sync-settings"/> Setup e Configuração do Sistema
 Nesta seção, descrevemos os passos necessários para configurar a máquina para o desenvolvimento do projeto em `AOSP` usando **`LineageOS`**, a instalação das ferramentas de compilação e sincronização do código-fonte do projeto.
 
 ### 1. Pré-requisitos do Sistema
@@ -47,6 +47,15 @@ Para compilar o LineageOS/AOSP e o Firmware, recomendamos:
 - **Ferramentas**: Git, Python 3, e bibliotecas de compilação.
 
 ### 2. Instalação e configuração do Git
+Para instalar o git, execute:
+```bash
+$ sudo apt update
+$ sudo apt install git
+$ sudo apt install wget python3 python-is-python3
+```
+
+
+O código-fonte do Android é composto por vários repositórios Git diferentes. Para gerenciar esses vários repositórios, usa-se a ferramenta **`Repo`**. Portanto, o primeiro passo é instalar o Git e o Repo na sua máquina. 
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
