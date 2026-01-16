@@ -56,7 +56,7 @@ fastboot flash boot boot.img
 
 Agora devemos realizar a instalação da Imagem do LineageOS via RECOVERY MODE
 
-Primeiro, precisamos da imagem do LineageOS 21 mais recente. Caso você ainda não tenha baixado ou queira obter a versão mais atualizada, acesse o link https://lineage-archive.timschumi.net/#nio e baixe o arquivo .zip mais recente do LineageOS 23 para o dispositivo nio (Moto G100).
+Primeiro, precisamos da imagem do LineageOS 23 mais recente. Caso você ainda não tenha baixado ou queira obter a versão mais atualizada, acesse o link https://lineage-archive.timschumi.net/#nio e baixe o arquivo .zip mais recente do LineageOS 23 para o dispositivo nio (Moto G100).
 
 Agora, acesse o modo RECOVERY do dispositivo, para isso basta segurar os botões DIMINUIR_VOLUME e BOTAO_ENERGIA sem parar até aparecer um menu do lineage após o aparelho desligar.
 
@@ -90,6 +90,10 @@ Abra o aplicativo de configurações
 → Developer Options 
 → clique em USB debbuging, Rooted debugging e Wireless debugging.
 ```
+
+Pronto agora seu dispositivo já está carregado com a Imagem do LineageOS!
+
+Agora vamos baixar o código fonte do Lineage OS 23.0 para o nosso Moto G100 e para isso precisamos seguir praticamente o mesmo caminho para obter o código-fonte do AOSP original com apenas algumas alterações.
 
 Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
 
