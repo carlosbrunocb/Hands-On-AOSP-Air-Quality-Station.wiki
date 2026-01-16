@@ -65,6 +65,32 @@ Dentro do modo RECOVERY, primeiro formate a memória do celular. Para isso:
 Toque na opção Factory reset → Format data/factory reset → Format data. Em seguida, retorne para o Menu Principal.
 ```
 
+Faça o sideload da Imagem copy-partitions. Nesse aparelho, é possível que o slot inativo contenha dados de firmware muito desatualizado. Isso pode resultar em hard brick em alguns casos. Para evitar isso vamos copiar o conteúdo do slot atual para o slot inativo.
+```sh
+Escolha a opção Apply Update > Apply from ADB
+```
+
+No seu notebook faça o sideload com o comando: 
+```sh
+adb sideload copy-partitions.zip
+```
+
+Faça o sideload da imagem do LineageOS. Ainda no menu Apply update, clique novamente em Apply from ADB. Em seguida, faça o sideload com o comando: 
+```sh
+adb sideload lineage19.1.zip
+```
+Volte ao menu principal e clique em Reboot system now, você será redirecionado ao menu do bootloader. Após o celular iniciar ative o menu de Desenvolvedor:
+```sh
+Abra o aplicativo de configurações → About phone → clique em Build number 5 vezes
+```
+Ative o modo de depuração e root debugging:
+```sh
+Abra o aplicativo de configurações 
+→ System 
+→ Developer Options 
+→ clique em USB debbuging, Rooted debugging e Wireless debugging.
+```
+
 Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
