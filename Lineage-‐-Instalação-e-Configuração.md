@@ -1,8 +1,8 @@
 > [Introdução](#Introdução)
 
-> [Instalação no Smartphone](#Instalação no Smartphone)
+> [Instalação no Smartphone](#Instalação-no-Smartphone)
 
-> [Instalação no Desktop](#Instalação no Desktop)
+> [Instalação no Desktop](#Instalação-no-Desktop)
 
 
 # Introdução
