@@ -96,6 +96,25 @@ echo "export PATH=$PATH:~/bin/" >> ~/.bashrc                  # Executado quando
 ```
 **`Notas:`** O comando `echo "export PATH=$PATH:~/bin/" >> ~/.bashrc` adiciona o diretório `~/bin` à variável de ambiente `PATH` dentro do arquivo de configuração do Bash (.bashrc), permitindo que scripts ou binários nessa pasta sejam executados de qualquer lugar do terminal."
 
+### 4. Inicialização o Repo do LineageOS/AOSP
+Crie um diretório para armazenar o código-fonte do AOSP:
+```bash
+mkdir -p ~/android/lineage23
+cd ~/android/lineage23
+```
+
+Inicialize o repositório Repo dentro do diretório:
+```bash
+repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
+```
+**`Notas:`** A opção --depth=1 configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
+
+#### 4.1. Sincronização do código (LineageOS/AOSP)
+Processo executado para deixar o diretório local com o mesmo código do servidor remoto ("sincronização"). A sincronização baixa todo o código-fonte do LineageOS/AOSP. Para sincronizar o repositório local, execute:
+```bash
+repo sync -c -j$(nproc)
+```
+
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
 ## <a id="HAL"></a><img width="24" height="24" src="https://img.icons8.com/ios-filled/50/sheets.png" alt="sheets"/> HAL
