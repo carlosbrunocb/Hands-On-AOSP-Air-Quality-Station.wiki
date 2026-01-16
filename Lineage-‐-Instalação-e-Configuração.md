@@ -151,7 +151,7 @@ Com o smartphone conectado na via USB, vamos inserir os seguintes comandos:
 adb root
 
 cd ~/android/lineage/device/motorola/nio/
-./extract-files.sh
+./extract-files.py
 ```
 O primeiro comando é essencial, lembre-se de sempre inserir "adb root" antes do "adb shell" para ter privilégio root no terminal do Android.
 O script "extract-files.sh" vai extrair todos os arquivos proprietários definidos no arquivo proprietary-files.txt. É necessário que o nosso dispositivo esteja com o root habilitado pois o script que estamos usando copia arquivos protegidos do sistema que não seria possível acessar sem o root.
