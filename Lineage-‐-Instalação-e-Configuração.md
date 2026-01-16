@@ -161,5 +161,19 @@ Depois deste passo, podemos executar o comando breakafast, desta nenhuma mensage
 breakfast nio
 ```
 
-Com isso o nosso ambiente está configurado e podemos fazer alterações no código fonte, compila-las e enviá-las para o smartphone!
+Com isso o nosso ambiente está configurado e podemos fazer alterações no código.
+
+Aqui não é necessário baixar o repositório do kernel específico do nosso dispositivo pois o próprio ambiente do LineageOS faz isso quando executamos o comando 'breakfast nio'. Podemos acessar esse repositório em:
+```sh
+cd ~/android/lineage
+
+cd kernel/motorola/sm8250
+```
+Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-23.1). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'mka kernel':
+```sh
+croot
+mka kernel
+```
+
+Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o módulo ... no nosso LineageOS.
 
