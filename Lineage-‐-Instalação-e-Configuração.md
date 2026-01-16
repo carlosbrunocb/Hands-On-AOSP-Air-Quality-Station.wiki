@@ -22,6 +22,19 @@ Principais características técnicas:
 
 # Instalação no Smartphone
 
+Caso não tenha baixado o AOSP seja genérico ou não, é possível que as ferramentas do Android e do fastboot não estejam instaladas, para resolver isso, basta digitar no terminal o seguinte comando:
+```sh
+sudo apt update
+sudo apt install android-tools-adb android-tools-fastboot   
+```
+
+Para verificar se está tudo correto, digite o seguinte comando:
+```sh
+adb version   
+```
+A saída deste comando deve retornar a versão atual do ADB, local de instalação e a versão do kernel 
+
+
 Antes de fazer qualquer alteração no código-fonte, precisamos aprender a usar as ferramentas do Android para gravar uma imagem no celular. Esse é um passo importante pois você vai repetir o processo de gravação a cada vez que você compilar o Android.
 Vamos começar gravando a imagem oficial do LineageOS para o Moto G100. Considerando que o celular está com a imagem padrão de fábrica, precisamos alterar algumas partições para usar o LineageOS corretamente. O primeiro passo é instalar as partições de boot e gravar a imagem de RECOVERY. Nesse ambiente, vamos ter algumas opções extras, como formatar o celular e principalmente de gravar uma imagem completa.
 
