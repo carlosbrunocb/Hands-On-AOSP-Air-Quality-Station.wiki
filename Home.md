@@ -49,13 +49,28 @@ Para compilar o LineageOS/AOSP e o Firmware, recomendamos:
 ### 2. Instalação e configuração do Git
 Para instalar o git, execute:
 ```bash
-$ sudo apt update
-$ sudo apt install git
-$ sudo apt install wget python3 python-is-python3
+sudo apt update
+sudo apt install git
+sudo apt install wget python3 python-is-python3
 ```
 
+Configure o Git para usar seu nome e e-mail:
+```bash
+git config --global user.name [Seu Nome]
+git config --global user.email [Seu E-Mail]
+```
 
-O código-fonte do Android é composto por vários repositórios Git diferentes. Para gerenciar esses vários repositórios, usa-se a ferramenta **`Repo`**. Portanto, o primeiro passo é instalar o Git e o Repo na sua máquina. 
+### 3. Configuração do Repo
+O código-fonte do Android é composto por vários repositórios Git diferentes. Para gerenciar esses vários repositórios, usa-se a ferramenta **`Repo`**.
+Para instalar o repo, execute:
+```bash
+mkdir bin; cd bin                                             # Cria e entra no diretório de binários (executáveis)
+wget https://storage.googleapis.com/git-repo-downloads/repo   # Faz download do repo
+chmod 755 repo                                                # Configura a permissão para execução do repo
+export PATH=$PATH:~/bin/                                      # Adiciona o diretório ~/bin/ no PATH
+echo "export PATH=$PATH:~/bin/" >> ~/.bashrc                  # Executado quando um terminal novo é aberto
+```
+**`Notas:`** O comando `echo "export PATH=$PATH:~/bin/" >> ~/.bashrc` adiciona o diretório `~/bin` à variável de ambiente `PATH` dentro do arquivo de configuração do Bash (.bashrc), permitindo que scripts ou binários nessa pasta sejam executados de qualquer lugar do terminal."
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
