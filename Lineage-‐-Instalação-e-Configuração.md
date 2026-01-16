@@ -92,7 +92,7 @@ adb sideload copy-partitions.zip
 
 Faça o sideload da imagem do LineageOS. Ainda no menu Apply update, clique novamente em Apply from ADB. Em seguida, faça o sideload com o comando: 
 ```sh
-adb sideload lineage19.1.zip
+adb sideload lineage-23.0-20260112-nightly-nio-signed.zip
 ```
 Volte ao menu principal e clique em Reboot system now, você será redirecionado ao menu do bootloader. Após o celular iniciar ative o menu de Desenvolvedor:
 ```sh
