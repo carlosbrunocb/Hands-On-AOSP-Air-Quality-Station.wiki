@@ -142,7 +142,7 @@ breakfast nio
 ```
 O comando source é utilizado para que possamos utilizar alguns comandos específicos do Androd como, m, lunch, breakfast, etc. Caso queira verificar a lista de comandos disponíveis no envsetup.sh basta realizar a sua leitura digitando cat envsetup.sh.
 
-Já o comando breakfast, é utilizado para compilar o dispositivo nio(G100). 
+Já o comando breakfast, é utilizado para selecionar o dispositivo nio(G100). 
 
 Você vai perceber que o terminal irá informar uma mensagem de erro, mas isso já é esperado. Contudo, podemos ver com os comandos 'ls device' e 'ls kernel' que agora temos, respectivamente, os arquivos que definem o hardware do nosso celular e o kernel modificado.
 
