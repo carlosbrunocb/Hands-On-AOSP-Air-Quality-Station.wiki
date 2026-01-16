@@ -19,7 +19,7 @@ Principais características técnicas:
 
 # Instalação
 
-Para realizar o download do repositório no desktop, é importante que o usuário cumpra os seguintes requisitos de hardware apresentados anteriormente.
+Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 ```sh 
