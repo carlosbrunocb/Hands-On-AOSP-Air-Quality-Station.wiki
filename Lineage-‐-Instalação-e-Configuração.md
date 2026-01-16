@@ -149,6 +149,5 @@ Depois deste passo, podemos executar o comando breakafast, desta nenhuma mensage
 breakfast nio
 ```
 
-Com isso o nosso ambiente está configurado e podemos fazer alterações no código.
-
+Com isso o nosso ambiente está configurado e podemos fazer alterações no código fonte, compila-las e enviá-las para o smartphone!
 
