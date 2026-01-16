@@ -71,12 +71,8 @@ O Git LFS é uma extensão de código aberto para o Git que permite gerenciar ar
 Para instalar o Instalar o git-lfs execute:
 ```bash
 sudo apt update
-sudo apt install -y git-lfs
-```
-
-E para inicializar o comando:
-```bash
-git lfs install --system
+sudo apt install git-lfs
+git lfs install
 ```
 
 Para verificar a versão execute:
