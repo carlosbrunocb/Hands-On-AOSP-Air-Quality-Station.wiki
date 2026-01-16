@@ -111,6 +111,30 @@ Processo executado para deixar o diretório local com o mesmo código do servido
 repo sync -c -j$(nproc)
 ```
 
+#### 4.2. Tratamento de Binários Grandes (Git LFS) e WebView
+Durante a sincronização, o Android utiliza binários pré-compilados do Chromium (WebView). Se o Git LFS não estiver configurado corretamente, o build falhará ocasionando um erro java.util.zip.ZipException: zip END header not found.
+
+
+**Diagnóstico do Problema** <br>
+Se o arquivo abaixo tiver apenas alguns bytes e for do tipo ASCII text, ele é apenas um ponteiro e o binário real não foi baixado:
+```bash
+file external/chromium-webview/prebuilt/x86_64/webview.apk
+```
+<br>
+
+> **Solução Passo a Passo** <br>
+1. **`Forçar o Download dos Binários`**: Entre na pasta do projeto e force o pull dos arquivos grandes:
+```Bash
+cd ~/android/lineage23/external/chromium-webview/prebuilt/x86_64
+git lfs pull
+cd ~/android/lineage23
+```
+2. **`Verificar a Integridade`**: O arquivo deve ter aproximadamente 311MB e ser identificado como um pacote Android:
+```Bash
+ls -lh external/chromium-webview/prebuilt/x86_64/webview.apk
+# Saída esperada: ~311M
+```
+
 ### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
 Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
 ```bash
