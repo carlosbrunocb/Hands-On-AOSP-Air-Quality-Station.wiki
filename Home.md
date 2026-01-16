@@ -107,12 +107,36 @@ Inicialize o repositório Repo dentro do diretório:
 ```bash
 repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
 ```
-**`Notas:`** A opção --depth=1 configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
+**`Notas:`** A opção `--depth=1` configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
 
 #### 4.1. Sincronização do código (LineageOS/AOSP)
 Processo executado para deixar o diretório local com o mesmo código do servidor remoto ("sincronização"). A sincronização baixa todo o código-fonte do LineageOS/AOSP. Para sincronizar o repositório local, execute:
 ```bash
 repo sync -c -j$(nproc)
+```
+
+#### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
+Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
+```bash
+cd ~/android/lineage23
+source build/envsetup.sh
+```
+**`Notas:`** O `source` executa comandos de um script mudando o ambiente do terminal atual (ao invés de criar um novo ambiente para o script). Já o `envsetup.sh` é o script que configura no ambiente uma série de funções/comandos que facilitam o uso do AOSP. Este script precisa ser executado sempre que você abre um novo terminal.
+
+Selecione o produto (versão do Android) que será executado pelo emulador:
+```bash
+lunch lineage_sdk_phone_x86_64-ap2a-userdebug
+```
+**`Notas:`** O comando `lunch` seleciona o produto de destino que será trabalhado na sessão do terminal. Portanto, é configurado uma série de variáveis de ambiente do seu terminal relacionadas ao dispositivo selecionado.
+
+#### Compilação e execução do LineageOS/AOSP pelo emulador
+Para compilar execute o comando:
+```bash
+m
+```
+E para executar o emulação do Android após a compilação, execute:
+```bash
+emulator &      # Executa o emulator em background (sem prender o terminal)
 ```
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
