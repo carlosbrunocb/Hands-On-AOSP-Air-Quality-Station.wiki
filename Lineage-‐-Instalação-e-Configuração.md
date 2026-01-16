@@ -19,6 +19,52 @@ Principais características técnicas:
 
 # Instalação
 
+Antes de fazer qualquer alteração no código-fonte, precisamos aprender a usar as ferramentas do Android para gravar uma imagem no celular. Esse é um passo importante pois você vai repetir o processo de gravação a cada vez que você compilar o Android.
+Vamos começar gravando a imagem oficial do LineageOS para o Moto G100. Considerando que o celular está com a imagem padrão de fábrica, precisamos alterar algumas partições para usar o LineageOS corretamente. O primeiro passo é instalar as partições de boot e gravar a imagem de RECOVERY. Nesse ambiente, vamos ter algumas opções extras, como formatar o celular e principalmente de gravar uma imagem completa.
+
+Primeiramente precisamos baixar os arquivos necessários do site oficial do LineageOS, para isso vamos criar o seguinte repositório para armazenar os arquivos:
+```sh
+mkdir -p ~/android/flash/full
+
+cd ~/android/flash/full
+```
+
+Em seguida entre no link https://mirror.math.princeton.edu/pub/lineageos/full/nio/. Nesta página, tem-se os arquivos compilados da última versão do LineageOS para o Android 14 do nosso aparelho. Baixe as versões mais novas dos seguintes arquivos:
+
+- `dtbo.img`
+- `vendor_boot.img`
+- `lineage-23.0-20260112-nightly-nio-signed.zip`
+- `boot.img`
+
+Baixe também o arquivo copy-partitions.zip deste endereço: https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip. Não se esqueça de salvar esses arquivos no diretório ~/android/flash/full.
+
+Por padrão o nosso modelo de celular não vem com o modo recovery instalado. Vamos usar a ferramenta fastboot para instalar o modo recovery do LineageOS. Para isso, o primeiro passo é habilitar a Depuração USB do celular. Para isso, siga [esse tutorial](https://www.techtudo.com.br/dicas-e-tutoriais/2018/06/como-ativar-a-depuracao-usb-do-android.ghtml).
+Em seguida, precisamos deixar o nosso celular no modo "bootloader". Para isso, basta conectar o dispositivo na porta USB e digitar no terminal:
+```sh
+adb reboot bootloader
+```
+O modo "bootloader" é muito bonito. A tela do celular vai ter o estilo minimalista de um terminal Linux. Dentro desse ambiente, insira os seguintes comandos no computador. Esses comandos vão substituir as partições dtbo e vendor_boot originais pelas partições modificadas do LineageOS.
+```sh
+fastboot flash dtbo dtbo.img
+fastboot flash vendor_boot vendor_boot.img
+```
+
+Grave a partição boot modificada com o modo recovery e fastboot do LineageOS:
+```sh
+fastboot flash boot boot.img
+```
+
+Agora devemos realizar a instalação da Imagem do LineageOS via RECOVERY MODE
+
+Primeiro, precisamos da imagem do LineageOS 21 mais recente. Caso você ainda não tenha baixado ou queira obter a versão mais atualizada, acesse o link https://lineage-archive.timschumi.net/#nio e baixe o arquivo .zip mais recente do LineageOS 23 para o dispositivo nio (Moto G100).
+
+Agora, acesse o modo RECOVERY do dispositivo, para isso basta segurar os botões DIMINUIR_VOLUME e BOTAO_ENERGIA sem parar até aparecer um menu do lineage após o aparelho desligar.
+
+Dentro do modo RECOVERY, primeiro formate a memória do celular. Para isso:
+```sh
+Toque na opção Factory reset → Format data/factory reset → Format data. Em seguida, retorne para o Menu Principal.
+```
+
 Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
@@ -41,7 +87,7 @@ Nesta etapa, será baixado o AOSP inteiro, o que leva um bom tempo. Siga os pró
 
 Após realizar o download, podemos verificar que a sua estrutura é parecido com um a de um AOSP genérico, disponibilizado pela Google. Porém, algumas ferramentas utilizadas pelos usuários e definidas pelo source build/envsetup.sh são bem diferentes.
 
-Para que possamos utilizar o smartphone Motorola G100, devemos utilizar o seguinte comando:
+Considerando que já temos os códigos fonte do Lineage e já estamos no diretório raiz dele, vamos precisar de mais um recurso para compilar a nossa própria versão do LineageOS, para isso precisamos extrair os arquivos proprietários do celular que instalamos o sistema anteriormente:
 ```sh
 source build/envsetup.sh
 
@@ -63,9 +109,11 @@ cd ~/android/lineage/device/motorola/nio/
 O primeiro comando é essencial, lembre-se de sempre inserir "adb root" antes do "adb shell" para ter privilégio root no terminal do Android.
 O script "extract-files.sh" vai extrair todos os arquivos proprietários definidos no arquivo proprietary-files.txt. É necessário que o nosso dispositivo esteja com o root habilitado pois o script que estamos usando copia arquivos protegidos do sistema que não seria possível acessar sem o root.
 
-Depois deste passo, podemos executar o comando breakafas, desta nenhuma mensagem de erro será exibida:
+Depois deste passo, podemos executar o comando breakafast, desta nenhuma mensagem de erro será exibida:
 ```sh
 breakfast nio
 ```
+
+Com isso o nosso ambiente está configurado e podemos fazer alterações no código.
 
 
