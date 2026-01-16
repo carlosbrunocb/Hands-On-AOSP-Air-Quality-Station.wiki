@@ -1,6 +1,9 @@
 > [Introdução](#Introdução)
 
-> [Instalação](#Instalação)
+> [Instalação no Smartphone](#Instalação no Smartphone)
+
+> [Instalação no Desktop](#Instalação no Desktop)
+
 
 # Introdução
 O LineageOS é uma distribuição de sistema operacional livre e de código aberto para dispositivos móveis, construída diretamente sobre a base do Android Open Source Project (AOSP). Surgido em 2016 como sucessor espiritual do projeto CyanogenMod, o LineageOS consolidou-se como a maior e mais popular ROM customizada do cenário Android, servindo como referência para desenvolvimento independente de firmware.
@@ -17,7 +20,7 @@ Principais características técnicas:
 
 - `Trust Interface` Implementa ferramentas centralizadas de gerenciamento de permissões e privacidade que oferecem controle granular sobre o acesso dos aplicativos aos recursos de hardware. 
 
-# Instalação
+# Instalação no Smartphone
 
 Antes de fazer qualquer alteração no código-fonte, precisamos aprender a usar as ferramentas do Android para gravar uma imagem no celular. Esse é um passo importante pois você vai repetir o processo de gravação a cada vez que você compilar o Android.
 Vamos começar gravando a imagem oficial do LineageOS para o Moto G100. Considerando que o celular está com a imagem padrão de fábrica, precisamos alterar algumas partições para usar o LineageOS corretamente. O primeiro passo é instalar as partições de boot e gravar a imagem de RECOVERY. Nesse ambiente, vamos ter algumas opções extras, como formatar o celular e principalmente de gravar uma imagem completa.
@@ -91,7 +94,9 @@ Abra o aplicativo de configurações
 → clique em USB debbuging, Rooted debugging e Wireless debugging.
 ```
 
-Pronto agora seu dispositivo já está carregado com a Imagem do LineageOS!
+Pronto agora seu dispositivo já está carregado com a Imagem do LineageOS! Podemos seguir com a instalação no desktop!
+
+# Instalação no Desktop
 
 Agora vamos baixar o código fonte do Lineage OS 23.0 para o nosso Moto G100 e para isso precisamos seguir praticamente o mesmo caminho para obter o código-fonte do AOSP original com apenas algumas alterações.
 
