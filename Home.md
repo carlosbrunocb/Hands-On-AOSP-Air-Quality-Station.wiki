@@ -3,6 +3,8 @@
 
 > [Sobre](#Sobre)
 
+> [Setup](#Setup e Configuração do Sistema)
+
 > [Firmware](#Firmware)
 
 > [HAL](#HAL)
@@ -34,6 +36,17 @@ Para tornar dados ambientais acessíveis a qualquer aplicativo do sistema atrav�
 - **Transporte**: Envio serial via USB (CDC/ACM) ou Wi-Fi.
 - **Integração**: HAL customizada (Multi-HAL) injeta dados no Framework Android.
 - **Uso**: App de Sistema exibe gráficos e dados sensoriados em tempo real.
+
+## <a id="Setup"></a> Setup e Configuração do Sistema
+Nesta seção, descrevemos os passos necessários para configurar a máquina para o desenvolvimento do projeto em `AOSP` usando **`LineageOS`**, a instalação das ferramentas de compilação e sincronização do código-fonte do projeto.
+
+### 1. Pré-requisitos do Sistema
+Para compilar o LineageOS/AOSP e o Firmware, recomendamos:
+- **SO**: Ubuntu 20.04 LTS ou 22.04 LTS (x64).
+- **Hardware**: Mínimo de 16GB RAM e 350GB de espaço em disco (SSD recomendado).
+- **Ferramentas**: Git, Python 3, e bibliotecas de compilação.
+
+### 2. Instalação e configuração do Git
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
