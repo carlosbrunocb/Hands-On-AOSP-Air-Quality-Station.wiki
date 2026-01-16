@@ -46,6 +46,12 @@ Para compilar o LineageOS/AOSP e o Firmware, recomendamos:
 - **Hardware**: Mínimo de 16GB RAM e 350GB de espaço em disco (SSD recomendado).
 - **Ferramentas**: Git, Python 3, e bibliotecas de compilação.
 
+#### 1.1. Instalação de Pacotes Necessários
+O processo de compilação e execução do Android requer uma série de utilitários instalados em sua máquina de trabalho. Para isso, execute o comando abaixo para instalar os pacotes necessários:
+```bash
+sudo apt install adb bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev libcurl4t64 liblz4-tool libncurses-dev libssl-dev libxml2 libxml2-utils lzop openjdk-17-jdk pngcrush python-is-python3 python3 python3-mako rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev libgl1-mesa-dev libx11-dev x11proto-core-dev fontconfig kpartx screen
+```
+
 ### 2. Instalação e configuração do Git
 Para instalar o git, execute:
 ```bash
@@ -58,6 +64,24 @@ Configure o Git para usar seu nome e e-mail:
 ```bash
 git config --global user.name [Seu Nome]
 git config --global user.email [Seu E-Mail]
+```
+
+#### 2.1. Instalação do Git LFS (Large File Storage)
+O Git LFS é uma extensão de código aberto para o Git que permite gerenciar arquivos grandes (como vídeos, bases de dados, imagens de alta resolução ou binários) de forma eficiente. O LineageOS precisa dessa ferramenta para gerenciar e baixar o conteúdo do Chromium WebView prebuilt que compõem a sua build para criação da imagem.
+Para instalar o Instalar o git-lfs execute:
+```bash
+sudo apt update
+sudo apt install -y git-lfs
+```
+
+E para inicializar o comando:
+```bash
+git lfs install --system
+```
+
+Para verificar a versão execute:
+```bash
+git lfs version
 ```
 
 ### 3. Configuração do Repo
