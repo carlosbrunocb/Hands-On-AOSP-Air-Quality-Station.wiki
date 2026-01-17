@@ -43,7 +43,7 @@ Nesta seção, descrevemos os passos necessários para configurar a máquina par
 ### 1. Pré-requisitos do Sistema
 Para compilar o LineageOS/AOSP e o Firmware, recomendamos:
 - **SO**: Ubuntu 20.04 LTS ou 22.04 LTS (x64).
-- **Hardware**: Mínimo de 16GB RAM e 350GB de espaço em disco (SSD recomendado).
+- **Hardware**: Mínimo de 16GB RAM, 32GB a 48GB de Swap e 350GB de espaço em disco (SSD recomendado).
 - **Ferramentas**: Git, Python 3, e bibliotecas de compilação.
 
 #### 1.1. Instalação de Pacotes Necessários
@@ -51,6 +51,59 @@ O processo de compilação e execução do Android requer uma série de utilitá
 ```bash
 sudo apt install adb bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev lib32z1-dev libcurl4t64 liblz4-tool libncurses-dev libssl-dev libxml2 libxml2-utils lzop openjdk-17-jdk pngcrush python-is-python3 python3 python3-mako rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev libgl1-mesa-dev libx11-dev x11proto-core-dev fontconfig kpartx screen
 ```
+
+#### 1.2. Configuração de Memória Swap
+A compilação do **LineageOS/AOSP** é um processo altamente intensivo em memória RAM. Mesmo em máquinas com 16 GB ou mais, é comum ocorrerem falhas de build, travamentos do soong, ninja ou do próprio sistema caso não exista **memória swap configurada adequadamente**.
+
+**Verificação da Situação Atual da Memória** <br>
+Antes de criar a swap, verifique se já existe alguma configurada:
+```bash
+free -h
+```
+Saída esperada (exemplo):
+```bash
+Mem.:   31Gi   6.3Gi   21Gi
+Swap:   0B     0B      0B
+```
+
+**Criar o arquivo de swap (32 GB recomendado)**
+```bash
+sudo fallocate -l 32G /swapfile
+```
+
+> 💡 Sugestão de tamanho
+> - 16 GB RAM → swap de 48 GB
+> - 32 GB RAM → swap de 32 GB
+
+**Ajustar permissões (obrigatório)**
+```bash
+sudo chmod 600 /swapfile
+```
+
+**Formatar o arquivo como swap**
+```bash
+sudo mkswap /swapfile
+```
+
+**Ativar a swap imediatamente**
+```bash
+sudo swapon /swapfile
+```
+
+**Ativação Permanente da Swap (fstab)** <br>
+Para garantir que a swap seja ativada automaticamente a cada boot, edite o arquivo **`/etc/fstab`**:
+```bash
+sudo nano /etc/fstab
+```
+Adicione apenas uma linha ao final do arquivo:
+```bash
+/swapfile none swap sw 0 0
+```
+
+> ⚠️ Importante
+> - Evite múltiplas entradas de swap no fstab
+> - Caso exista **`/swap.img`**, mantenha apenas uma opção ativa
+
 
 ### 2. Instalação e configuração do Git
 Para instalar o git, execute:
