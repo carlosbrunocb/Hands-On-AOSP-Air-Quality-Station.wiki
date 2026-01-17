@@ -55,7 +55,7 @@ sudo apt install adb bc bison build-essential ccache curl flex g++-multilib gcc-
 #### 1.2. Configuração de Memória Swap
 A compilação do **LineageOS/AOSP** é um processo altamente intensivo em memória RAM. Mesmo em máquinas com 16 GB ou mais, é comum ocorrerem falhas de build, travamentos do soong, ninja ou do próprio sistema caso não exista **memória swap configurada adequadamente**.
 
-**Verificação da Situação Atual da Memória** <br>
+**a. Verificação da Situação Atual da Memória** <br>
 Antes de criar a swap, verifique se já existe alguma configurada:
 ```bash
 free -h
@@ -66,7 +66,7 @@ Mem.:   31Gi   6.3Gi   21Gi
 Swap:   0B     0B      0B
 ```
 
-**Criar o arquivo de swap (32 GB recomendado)**
+**b. Criar o arquivo de swap (32 GB recomendado)**
 ```bash
 sudo fallocate -l 32G /swapfile
 ```
@@ -75,22 +75,22 @@ sudo fallocate -l 32G /swapfile
 > - 16 GB RAM → swap de 48 GB
 > - 32 GB RAM → swap de 32 GB
 
-**Ajustar permissões (obrigatório)**
+**c. Ajustar permissões (obrigatório)**
 ```bash
 sudo chmod 600 /swapfile
 ```
 
-**Formatar o arquivo como swap**
+**d. Formatar o arquivo como swap**
 ```bash
 sudo mkswap /swapfile
 ```
 
-**Ativar a swap imediatamente**
+**e. Ativar a swap imediatamente**
 ```bash
 sudo swapon /swapfile
 ```
 
-**Ativação Permanente da Swap (fstab)** <br>
+**f. Ativação Permanente da Swap (fstab)** <br>
 Para garantir que a swap seja ativada automaticamente a cada boot, edite o arquivo **`/etc/fstab`**:
 ```bash
 sudo nano /etc/fstab
@@ -104,6 +104,43 @@ Adicione apenas uma linha ao final do arquivo:
 > - Evite múltiplas entradas de swap no fstab
 > - Caso exista **`/swap.img`**, mantenha apenas uma opção ativa
 
+**g. Aplicar e Validar a Configuração** <br>
+Recarregue todas as entradas de swap:
+```bash
+sudo swapoff -a
+sudo swapon -a
+```
+Verifique novamente:
+```bash
+swapon --show
+```
+Saída esperada:
+```bash
+NAME      TYPE SIZE USED PRIO
+/swapfile file  32G   0B   -2
+```
+E:
+```bash
+free -h
+```
+
+**h. Ajustes de Kernel Recomendados para Build Android** <br>
+Para builds grandes como o AOSP, é recomendável aumentar alguns limites do kernel.
+Crie o arquivo:
+```bash
+sudo nano /etc/sysctl.d/99-lineage-build.conf
+```
+Adicione o conteúdo:
+```bash
+vm.swappiness=10
+vm.max_map_count=1048576
+fs.inotify.max_user_watches=524288
+kernel.pid_max=4194304
+```
+Aplique as configurações:
+```bash
+sudo sysctl --system
+```
 
 ### 2. Instalação e configuração do Git
 Para instalar o git, execute:
