@@ -34,11 +34,22 @@ Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP
 >
 > O Kernel Android precisa desses drivers para converter os sinais do barramento USB em uma interface de terminal serial (`/dev/ttyUSBx`). Sem essa configuração, o sistema operacional é incapaz de criar o canal de comunicação necessário para que as camadas superiores (HAL e Apps) interajam com o ESP32.
 
+1. Inicie seu emulador AOSP.
+2. Abra o terminal no seu PC e rode:
+```bash
+adb root
+adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
+```
 
+**Resultado Esperado**: procurar por linhas terminadas em **=y** ou **=m**. As mais importantes são:
 
+    CONFIG_USB_SERIAL=y (ou m)
 
+    CONFIG_USB_SERIAL_CP210X=y (ou m) -> Para placas ESP32 padrão
 
-1. Verificação e Suporte de Drivers no Kernel
+    CONFIG_USB_SERIAL_FTDI_SIO=y (ou m) -> Para sua placa atual
+
+Se aparecer: Ótimo! O passo 1 está tecnicamente pronto no emulador. Se NÃO aparecer: Significa que o kernel genérico veio "pelado". (Nesse caso me avise, pois teremos que buscar um kernel image diferente ou recompilar o kernel, o que é complexo no AOSP 14 genérico).
 
 
 
