@@ -19,9 +19,15 @@ Comumente utilizado em placas de desenvolvimento que empregam conversores USB–
 Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP32-S3, bem como por dispositivos compatíveis com o padrão USB CDC. Nesse modo, o dispositivo é enumerado como uma interface ACM (ex.: `/dev/ttyACM*`), exigindo o driver `cdc_acm` habilitado no Kernel.
 >
 > A seleção e a correta habilitação do driver dependem da arquitetura do hardware e do modo de operação USB adotado pelo dispositivo, sendo um requisito fundamental para garantir a comunicação estável entre o ESP32 e as camadas superiores do sistema Android.
+>
+> **Drivers Habilitados**: Para garantir compatibilidade com diferentes variantes de hardware do ESP32 (chips conversores diversos), as seguintes flags de compilação do Kernel (KConfig) são mandatórias:
+>
+>     CONFIG_USB_SERIAL_CP210X: Suporte a chips Silicon Labs (comuns em DevKits).
+>     CONFIG_USB_SERIAL_FTDI_SIO: Suporte a chips FTDI (comuns em placas industriais).
+>     CONFIG_USB_ACM: Suporte a USB Nativo (ESP32-S2/S3).
 
 ## 🛠️ Etapa 1: Habilitar Drivers no Kernel (Kernel Config)
-**Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel crie automaticamente o arquivo /dev/ttyUSB0.
+**Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel reconheça o hardware e crie automaticamente o arquivo de dispositivo (ex: `/dev/ttyUSB0` ou `/dev/ttyACM0`).
 
 >**`Notas`**:
 >
@@ -60,16 +66,26 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 > Análise dos Drivers:
 > - **CONFIG_USB_SERIAL_FTDI_SIO=m**: Presente. Indica suporte ao chip FTDI (nosso hardware atual). O =m significa que é um módulo carregável.
 > - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
-> - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo. 
+> - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo.
 
-------
-Drivers Habilitados: Para garantir compatibilidade com diferentes variantes de hardware do ESP32 (chips conversores diversos), as seguintes flags de compilação do Kernel (KConfig) são mandatórias:
+### 1.1. Cenário A: Prototipagem em Emulador (x86_64)
+No ambiente de emulação, o Kernel genérico (Goldfish) do Android 16, por padrão, já possui os drivers como módulos. O desafio não é a compilação, mas sim o redirecionamento do hardware físico do PC para dentro da máquina virtual.
 
-    CONFIG_USB_SERIAL_CP210X: Suporte a chips Silicon Labs (comuns em DevKits).
-
-    CONFIG_USB_SERIAL_FTDI_SIO: Suporte a chips FTDI (comuns em placas industriais).
-
-    CONFIG_USB_ACM: Suporte a USB Nativo (ESP32-S2/S3).
+**Ação Prática: USB Passthrough (Redirecionamento)**
+1. Conecte o ESP32 no seu PC (Host Linux).
+2. Identifique o **VendorID** e o **ProductID** do chip serial (CP210x, FTDI ou CH341):
+```Bash
+lsusb
+```
+**Exemplo de saída**: `Bus 001 Device 005: ID **10c4:ea60** Silicon Labs CP210x...` (O ID é `10c4:ea60`).
+3.Inicie o emulador via terminal, forçando a passagem do hardware USB para o Android:
+```Bash
+emulator -writable-system -qemu -device qemu-xhci,id=xhci -device usb-host,bus=xhci.0,vendorid=0x0403,productid=0x6001 &
+```
+4.Validação: Dentro do Android, abra o shell e verifique se o arquivo foi criado:
+```Bash
+adb shell ls -l /dev/ttyUSB*
+```
 
 2. Configuração de Permissões de Dispositivo (ueventd)
 
