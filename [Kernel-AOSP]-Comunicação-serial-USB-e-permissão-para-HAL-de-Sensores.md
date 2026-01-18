@@ -62,6 +62,14 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 > - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
 > - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo. 
 
+------
+Drivers Habilitados: Para garantir compatibilidade com diferentes variantes de hardware do ESP32 (chips conversores diversos), as seguintes flags de compilação do Kernel (KConfig) são mandatórias:
+
+    CONFIG_USB_SERIAL_CP210X: Suporte a chips Silicon Labs (comuns em DevKits).
+
+    CONFIG_USB_SERIAL_FTDI_SIO: Suporte a chips FTDI (comuns em placas industriais).
+
+    CONFIG_USB_ACM: Suporte a USB Nativo (ESP32-S2/S3).
 
 2. Configuração de Permissões de Dispositivo (ueventd)
 
