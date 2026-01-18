@@ -1,16 +1,23 @@
+# <a id="Kernel_HAL"></a> <img width="24" height="24" src="" alt="sheets"/> Kernel, Permissões e HAL
+
 Nesta etapa, configuramos o sistema operacional Android para receber o hardware externo. O objetivo é garantir que o Kernel reconheça o ESP32, e que o sistema dê permissão de acesso e que a HAL (Hardware Abstraction Layer) para a leitura dos dados sem ser bloqueada pelo SELinux.
 
 ## 🛠️ Etapa 1: Habilitar Drivers no Kernel (Kernel Config)
 **Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel crie automaticamente o arquivo /dev/ttyUSB0.
 
->**`Notas`**: 
+>**`Notas`**:
 >
 > Para o projeto utilizaremos os drivers padrão da indústria (CDC-ACM e USB-SERIAL), movendo a lógica de negócio do Kernel Space para o User Space (HAL) para manter maior estabilidade e compatibilidade com o ecossistema Android. Ou seja, configurar o Android para incorporar, habilitar e usar os drivers dentro AOSP.
 
+### Diagnóstico: verificação se os módulos do ESP32 estão ativados no kernel do AOSP
+**Objetivo**: Verificar a presença dos módulos `usbserial`, `cp210x` ou `ch341` na configuração do Kernel (Kconfig).
+
+> **`Nota`**: 
+>
+> O Kernel Android precisa desses drivers para converter os sinais do barramento USB em uma interface de terminal serial (`/dev/ttyUSBx`). Sem essa configuração, o sistema operacional é incapaz de criar o canal de comunicação necessário para que as camadas superiores (HAL e Apps) interajam com o ESP32.
 
 
 
-<a id="Kernel_HAL"></a> <img width="24" height="24" src="" alt="sheets"/> Kernel, Permissões e HAL
 
 
 1. Verificação e Suporte de Drivers no Kernel
