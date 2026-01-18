@@ -51,21 +51,17 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 ```
 
 **SE APARECER**: Ótimo! O passo de ativação está tecnicamente pronto. <br>
-**SE NÃO APARECER**: Significa que o kernel genérico veio "pelado". (Nesse caso me avise, pois teremos que buscar um kernel image diferente ou recompilar o kernel, o que é complexo no AOSP 14 genérico).
+**SE NÃO APARECER**: Significa que o kernel genérico veio "pelado", sem os módulos.
 
+> **`Notas`**: 
+> 
+> Nessa etapa estamos verificando se a configuração do Kernel está com o suporte de comunicação (módulos de controle) ativado para ESP32. Isso é realizado extraindo informações do arquivo config.gz do dispositivo em execução para confirmar o suporte.
+>
+> Análise dos Drivers:
+> - **CONFIG_USB_SERIAL_FTDI_SIO=m**: Presente. Indica suporte ao chip FTDI (nosso hardware atual). O =m significa que é um módulo carregável.
+> - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
+> - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo. 
 
-
-1.1. Diagnóstico do Kernel (config.gz)
-
-Verificamos a configuração do Kernel extraindo o arquivo config.gz do dispositivo em execução para confirmar o suporte.
-
-Análise dos Drivers:
-
-    CONFIG_USB_SERIAL_FTDI_SIO=m: Presente. Indica suporte ao chip FTDI (nosso hardware atual). O =m significa que é um módulo carregável.
-
-    CONFIG_USB_ACM=m: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
-
-    CONFIG_USB_SERIAL_CP210X: Ausente/Inativo. Observação para o futuro: Ao migrar para o hardware final (G100), se usarmos chips da Silicon Labs, precisaremos ativar isso no defconfig.
 
 2. Configuração de Permissões de Dispositivo (ueventd)
 
