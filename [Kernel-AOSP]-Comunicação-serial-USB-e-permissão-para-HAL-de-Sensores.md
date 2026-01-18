@@ -78,14 +78,56 @@ No ambiente de emulação, o Kernel genérico (Goldfish) do Android 16, por padr
 lsusb
 ```
 **Exemplo de saída**: `Bus 001 Device 005: ID **10c4:ea60** Silicon Labs CP210x...` (O ID é `10c4:ea60`).
-3.Inicie o emulador via terminal, forçando a passagem do hardware USB para o Android:
+
+3. Inicie o emulador via terminal, forçando a passagem do hardware USB para o Android:
 ```Bash
 emulator -writable-system -qemu -device qemu-xhci,id=xhci -device usb-host,bus=xhci.0,vendorid=0x0403,productid=0x6001 &
 ```
-4.Validação: Dentro do Android, abra o shell e verifique se o arquivo foi criado:
+4. Validação: Dentro do Android, abra o shell e verifique se o arquivo foi criado:
 ```Bash
 adb shell ls -l /dev/ttyUSB*
 ```
+
+### 1.1.1. Preparação do Host: Liberando o ESP32 para o Emulador
+Antes de iniciar o emulador, é necessário garantir que o Linux (Ubuntu) não carregue o driver serial automaticamente. Se o driver estiver ativo no Host, o recurso ficará "ocupado" e não poderá ser redirecionado (Passthrough).
+
+**`Solução A`: Desativação Temporária (Recomendado)**
+
+Sempre que for iniciar uma sessão de teste, deve-se descarregar os módulos do kernel do Ubuntu:
+```Bash
+# Remove os drivers comuns que podem estar "segurando" o ESP32
+sudo modprobe -r cp210x
+sudo modprobe -r ch341
+sudo modprobe -r ftdi_sio
+sudo modprobe -r usbserial
+```
+
+**`Ação B`: Desativação Permanente (Via Blacklist)**
+
+Se a máquina for dedicada apenas ao desenvolvimento AOSP, você pode impedir que o Ubuntu carregue esses drivers para sempre.
+
+1. Crie ou edite o arquivo de blacklist:
+```Bash
+sudo nano /etc/modprobe.d/blacklist-esp32.conf
+```
+
+2. Adicione as seguintes linhas:
+```bash
+# Impedir que o Host carregue drivers para permitir Passthrough ao Emulador
+blacklist cp210x
+blacklist ch341
+blacklist ftdi_sio
+blacklist usbserial
+```
+
+3. Atualize o sistema de boot:
+```Bash
+sudo update-initramfs -u
+```
+
+**`Nota Crítica`**: Após fazer isso, se você tentar usar o ESP32 diretamente no Ubuntu (ex: via Arduino IDE no Linux), ele não funcionará. O dispositivo só estará visível para o Emulador Android.
+
+-----------
 
 2. Configuração de Permissões de Dispositivo (ueventd)
 
