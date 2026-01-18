@@ -1,6 +1,24 @@
-# <a id="Kernel_HAL"></a> <img width="24" height="24" src="" alt="sheets"/> Kernel, Permissões e HAL
+# <a id="Kernel_HAL"></a> <img width="24" src="https://img.icons8.com/ios-filled/50/sheets.png" alt="sheets"/> Kernel, Permissões e HAL
 
-Nesta etapa, configuramos o sistema operacional Android para receber o hardware externo. O objetivo é garantir que o Kernel reconheça o ESP32, e que o sistema dê permissão de acesso e que a HAL (Hardware Abstraction Layer) para a leitura dos dados sem ser bloqueada pelo SELinux.
+Nesta etapa, realizamos a configuração do sistema operacional Android para permitir a comunicação com hardware externo. O foco principal é preparar o ambiente para que o Kernel reconheça corretamente o dispositivo ESP32 conectado ao sistema.
+
+Além disso, são ajustadas as permissões necessárias para garantir que o Android permita o acesso ao dispositivo, respeitando o modelo de segurança da plataforma. Por fim, asseguramos que a HAL (Hardware Abstraction Layer) consiga realizar a leitura dos dados fornecidos pelo ESP32 de forma adequada, sem que as políticas de segurança do SELinux bloqueiem ou restrinjam essa comunicação.
+
+Essas configurações são fundamentais para garantir a integração correta entre o hardware e o sistema, permitindo que as camadas superiores do Android acessem os dados de forma segura e estável.
+
+> **`Notas`**: 
+>
+> Para que o Android estabeleça comunicação com o ESP32 via USB, o Kernel Linux deve conter os drivers apropriados responsáveis pelo reconhecimento do dispositivo e pela criação da interface de comunicação no espaço de usuário. A ausência ou configuração incorreta desses drivers impede a enumeração correta do dispositivo e inviabiliza o acesso pela HAL ou por aplicações em nível de framework.
+>
+> De modo geral, o ESP32 pode operar em duas modalidades principais de comunicação USB:
+> 
+> - **CP210x / FTDI (USB Serial)**:
+Comumente utilizado em placas de desenvolvimento que empregam conversores USB–Serial externos. Nessa configuração, o dispositivo é exposto ao sistema como uma interface TTY (ex.: `/dev/ttyUSB*`), sendo necessária a inclusão e habilitação dos drivers `cp210x` ou `ftdi_sio` no Kernel.
+>
+> - **CDC/ACM (Abstract Control Model)**:
+Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP32-S3, bem como por dispositivos compatíveis com o padrão USB CDC. Nesse modo, o dispositivo é enumerado como uma interface ACM (ex.: `/dev/ttyACM*`), exigindo o driver `cdc_acm` habilitado no Kernel.
+>
+> A seleção e a correta habilitação do driver dependem da arquitetura do hardware e do modo de operação USB adotado pelo dispositivo, sendo um requisito fundamental para garantir a comunicação estável entre o ESP32 e as camadas superiores do sistema Android.
 
 ## 🛠️ Etapa 1: Habilitar Drivers no Kernel (Kernel Config)
 **Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel crie automaticamente o arquivo /dev/ttyUSB0.
@@ -12,7 +30,7 @@ Nesta etapa, configuramos o sistema operacional Android para receber o hardware 
 ### Diagnóstico: verificação se os módulos do ESP32 estão ativados no kernel do AOSP
 **Objetivo**: Verificar a presença dos módulos `usbserial`, `cp210x` ou `ch341` na configuração do Kernel (Kconfig).
 
-> **`Nota`**: 
+> **`Notas`**: 
 >
 > O Kernel Android precisa desses drivers para converter os sinais do barramento USB em uma interface de terminal serial (`/dev/ttyUSBx`). Sem essa configuração, o sistema operacional é incapaz de criar o canal de comunicação necessário para que as camadas superiores (HAL e Apps) interajam com o ESP32.
 
@@ -22,11 +40,7 @@ Nesta etapa, configuramos o sistema operacional Android para receber o hardware 
 
 1. Verificação e Suporte de Drivers no Kernel
 
-Para que o Android "converse" com o ESP32, o Kernel precisa dos drivers corretos. O ESP32 geralmente se comunica de duas formas via USB:
 
-    CP210x / FTDI (USB Serial): Usado em placas de desenvolvimento comuns. Requer drivers específicos (ftdi_sio ou cp210x).
-
-    CDC/ACM (Abstract Control Model): Usado pelo ESP32-S2/S3 nativo ou Arduino Uno. Requer o driver cdc_acm.
 
 1.1. Diagnóstico do Kernel (config.gz)
 
