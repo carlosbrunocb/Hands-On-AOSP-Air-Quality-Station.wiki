@@ -49,7 +49,9 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 
     CONFIG_USB_SERIAL_FTDI_SIO=y (ou m) -> Para sua placa atual
 ```
-Se aparecer: Ótimo! O passo 1 está tecnicamente pronto no emulador. Se NÃO aparecer: Significa que o kernel genérico veio "pelado". (Nesse caso me avise, pois teremos que buscar um kernel image diferente ou recompilar o kernel, o que é complexo no AOSP 14 genérico).
+
+**SE APARECER**: Ótimo! O passo de ativação está tecnicamente pronto. <br>
+**SE NÃO APARECER**: Significa que o kernel genérico veio "pelado". (Nesse caso me avise, pois teremos que buscar um kernel image diferente ou recompilar o kernel, o que é complexo no AOSP 14 genérico).
 
 
 
