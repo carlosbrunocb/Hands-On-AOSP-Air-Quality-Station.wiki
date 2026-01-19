@@ -136,10 +136,9 @@ Execute:
 adb shell dmesg | grep -i usb
 ```
 Procure por linhas que mencionem o fabricante do chip (FTDI ou CP210x). <br>
-Exemplo de saída de sucesso:
-
-`usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0` 
-ou 
+Exemplo de saída de sucesso: <br>
+`usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0` <br>
+ou <br>
 `cp210x 1-1:1.0: cp210x converter detected`
 
 Se essas linhas forem mostradas no terminal, o kernel reconheceu o hardware e o driver correto foi associado a ele.
