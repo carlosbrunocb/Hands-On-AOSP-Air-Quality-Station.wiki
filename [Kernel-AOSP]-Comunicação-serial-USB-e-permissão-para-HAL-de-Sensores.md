@@ -88,7 +88,7 @@ emulator -writable-system -qemu -device qemu-xhci,id=xhci -device usb-host,bus=x
 adb shell ls -l /dev/ttyUSB*
 ```
 
-### 1.1.1. Preparação do Host: Liberando o ESP32 para o Emulador
+#### 1.1.1. Preparação do Host: Liberando o ESP32 para o Emulador
 Antes de iniciar o emulador, é necessário garantir que o Linux (Ubuntu) não carregue o driver serial automaticamente. Se o driver estiver ativo no Host, o recurso ficará "ocupado" e não poderá ser redirecionado (Passthrough).
 
 **`Solução A`: Desativação Temporária (Recomendado)**
@@ -126,6 +126,35 @@ sudo update-initramfs -u
 ```
 
 **`Nota Crítica`**: Após fazer isso, se você tentar usar o ESP32 diretamente no Ubuntu (ex: via Arduino IDE no Linux), ele não funcionará. O dispositivo só estará visível para o Emulador Android.
+
+### 1.2. Cenário B: Produção no Motorola G100 (nio / ARM64)
+Para o hardware real, os drivers de microcontroladores costumam vir desativados por padrão pelos fabricantes (OEMs) precisando ser habilitado no código-fonte do Kernel da Motorola que o LineageOS gerencia.
+
+**Ação Prática: Modificação do arquivo defconfig**
+Esta etapa deve ser realizada após o comando `breakfast nio`, que baixa os fontes do kernel para a pasta `kernel/motorola/sm8250`.
+
+1. **Local do arquivo:** `kernel/motorola/sm8250/arch/arm64/configs/vendor/nio_defconfig`
+2. **Configuração manual:** Adicionar as seguintes linhas ao final do arquivo para garantir que os drivers sejam compilados como embutidos (**`=y`**):
+```bash
+# Suporte para Estação de Qualidade do Ar (ESP32)
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_CP210X=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
+CONFIG_USB_SERIAL_CH341=y
+CONFIG_USB_ACM=y
+```
+
+> **Por que usar `=y` em vez de `=m`?** <br>
+> No G100, ao usar =y (built-in), o driver faz parte do núcleo do kernel. Isso evita a necessidade de gerenciar o carregamento de módulos (insmod) manualmente via script de inicialização, tornando a comunicação com o ESP32 mais estável e automática.
+
+### 1.3. Validação (Comum a ambos os cenários)
+Após realizar o Passthrough (no emulador) ou o Flash da imagem (no G100), a confirmação de sucesso é feita verificando a existência do "nó" de dispositivo:
+```bash
+adb shell ls -l /dev/ttyUSB*
+# OU
+adb shell ls -l /dev/ttyACM*
+```
+**Resultado esperado**: `crw-rw---- 1 root dialout 188, 0 /dev/ttyUSB0`
 
 -----------
 
