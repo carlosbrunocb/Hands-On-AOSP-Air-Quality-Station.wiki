@@ -88,7 +88,62 @@ emulator -writable-system -qemu -device qemu-xhci,id=xhci -device usb-host,bus=x
 adb shell ls -l /dev/ttyUSB*
 ```
 
-#### 1.1.1. Preparação do Host: Liberando o ESP32 para o Emulador
+#### 1.1.1. Integração de Drivers USB-Serial no Kernel
+Processo de integração nativa de drivers USB-Serial no Kernel do Android (LineageOS 23/Android 16), permitindo a comunicação direta com dispositivos como o ESP32 via emulador.
+<br><br>
+**a. Alteração de Módulo (`m`) para Embutido (`y`)** <br>
+Para garantir a comunicação com o ESP32 sem a necessidade de gerenciar o carregamento manual de módulos (insmod) ou depender da estrutura de pastas `/lib/modules` no Android, alteramos o driver para ser compilado dentro do binário do Kernel.
+
+**Arquivos Modificados** <br>
+Edite os fragmentos de configuração do Kernel de acordo com a versão utilizada pelo seu emulador:
+- **`kernel/configs/v/android-6.1/android-base.config`**
+- **`kernel/configs/v/android-6.6/android-base.config`**
+
+**Linhas a Alterar ou Adicionar** <br>
+Adicione ou altere as flags para:
+```bash
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
+CONFIG_USB_SERIAL_CP210X=y
+```
+<br>
+
+**b. Recompilação e Averiguação** <br>
+Faça inicialização do script, carregue as variáveis de ambiente e o dispositivo alvo e compile:
+```bash
+source build/envsetup.sh
+lunch lineage_sdk_phone_x86_64-bp2a-userdebug
+m
+```
+
+Para verificar se as mudanças realizadas no arquivo `.config` foram aplicadas execute o seguinte comando após iniciada a emuladoção:
+```bash
+adb shell zcat /proc/config.gz | grep -E "CONFIG_USB_SERIAL|CONFIG_USB_SERIAL_FTDI_SIO|CONFIG_USB_SERIAL_CP210X"
+```
+- **O que esperar**:
+  - Se aparecer `=y`, o driver está embutido (sucesso).
+  - Se aparecer `=m`, ele é um módulo (precisa de insmod).
+  - Se não aparecer nada ou estiver comentado, o driver não foi incluído.
+
+> **`Nota`**: 
+>
+> Se o comando `zcat /proc/config.gz` falhar por "arquivo não encontrado", significa que a opção CONFIG_IKCONFIG_PROC não está habilitada no seu kernel.
+<br>
+
+**c. Verificação se o driver está ativo** <br>
+Execute:
+```bash
+adb shell dmesg | grep -i usb
+```
+Procure por linhas que mencionem o fabricante do chip (FTDI ou CP210x). <br>
+Exemplo de saída de sucesso:
+`usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0` 
+ou 
+`cp210x 1-1:1.0: cp210x converter detected`
+
+Se essas linhas forem mostradas no terminal, o kernel reconheceu o hardware e o driver correto foi associado a ele.
+
+#### 1.1.2. Preparação do Host: Liberando o ESP32 para o Emulador
 Antes de iniciar o emulador, é necessário garantir que o Linux (Ubuntu) não carregue o driver serial automaticamente. Se o driver estiver ativo no Host, o recurso ficará "ocupado" e não poderá ser redirecionado (Passthrough).
 
 **`Solução A`: Desativação Temporária (Recomendado)**
