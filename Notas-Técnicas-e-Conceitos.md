@@ -128,5 +128,129 @@ Em ambientes de desenvolvimento, permitir acesso a dispositivos Android é consi
 
 # HAL (Hardware Abstraction Layer)
 
-
 # Diferença entre driver e permissão
+
+# Comandos Utilitários
+
+Esta seção descreve comandos utilitários utilizados ao longo do processo de configuração, build, flash e debug do sistema Android, com foco no entendimento conceitual de cada comando e seu impacto no fluxo de desenvolvimento.
+
+## O que é o comando mka
+
+mka é um **wrapper do sistema de build do Android**, baseado no make, que:
+- Executa builds em paralelo
+- Utiliza automaticamente o número de núcleos da máquina
+- Respeita o ambiente configurado via envsetup.sh e lunch
+
+Em termos práticos:
+```bash
+mka <target>
+```
+
+> **Significa:** <br>
+> “Construa apenas o alvo (`target`) especificado dentro do sistema de build do Android.”
+
+### mka kernel
+**📌 Conceito**
+
+Compila exclusivamente o kernel Linux configurado para o dispositivo selecionado.
+
+O comando:
+```bash
+mka kernel
+```
+
+Ele atua apenas sobre:
+- Código-fonte do kernel
+- Configurações (defconfig)
+- Device Tree (DT / DTB / DTBO)
+
+**🔧 O que é gerado**
+
+Dependendo da arquitetura e do dispositivo, o resultado pode ser:
+- `Image`
+- `Image.gz`
+- `Image.gz-dtb`
+- `zImage`
+
+Esses arquivos ficam normalmente em:
+```bash
+out/target/product/<device>/obj/KERNEL_OBJ/
+```
+
+**✅ Quando usar**
+
+- Alterações no kernel (drivers, scheduler, energia, etc.)
+- Ajustes em defconfig
+- Desenvolvimento ou debug de módulos do kernel
+- Builds rápidos durante desenvolvimento de baixo nível
+
+**⚠️ Limitação importante**
+
+`mka kernel` **não gera uma imagem bootável do Android**.
+Ele apenas compila o kernel, **sem empacotá-lo** para uso direto no dispositivo.
+
+### mka bootimage
+**📌 Conceito**
+
+Gera a imagem de boot completa do Android, pronta para ser flashada no dispositivo.
+
+O comando:
+```bash
+mka bootimage
+```
+
+Ele **engloba mais etapas** do que apenas a compilação do kernel.
+
+**🔧 O que é incluído no `bootimage`**
+
+O **boot.img** é composto por:
+- Kernel Linux (gerado ou reutilizado)
+- Ramdisk (init, scripts, fstab, init.rc, etc.)
+- Header de boot (versão, offsets, cmdline)
+- Parâmetros específicos do dispositivo
+
+Arquivo gerado em:
+```bash
+out/target/product/<device>/boot.img
+```
+
+**✅ Quando usar**
+
+- Após modificar:
+  - Kernel
+  - Ramdisk
+  - Scripts de inicialização
+  - Parâmetros de boot
+- Para testes reais no dispositivo
+- Antes de flash via fastboot
+
+Exemplo:
+```bash
+fastboot flash boot boot.img
+```
+
+#### Diferença prática entre `mka kernel` e `mka bootimage`
+
+Aspecto | `mka kernel` | `mka bootimage`
+--      | --             | --
+Compila o kernel | ✅ Sim | ✅ Sim (se necessário)
+Gera ramdisk | ❌ Não | ✅ Sim
+Gera `boot.img` | ❌ Não | ✅ Sim
+Flash direto no device | ❌ Não | ✅ Sim
+Build rápido | ✅ Mais rápido | ❌ Mais demorado
+Uso principal | Desenvolvimento de kernel | Teste de boot
+
+**Relação entre os comandos**
+
+- **mka bootimage** depende do kernel
+- Se o kernel já estiver compilado e não houver mudanças:
+  - Ele pode ser reutilizado
+
+- Caso contrário:
+  - O kernel será recompilado automaticamente
+
+> **📌 Resumidamente:**
+>
+> **`mka bootimage`** é um processo mais completo, enquanto
+> **`mka kernel`** é focado exclusivamente no kernel.
+
