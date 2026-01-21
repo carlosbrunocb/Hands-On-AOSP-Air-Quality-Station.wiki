@@ -180,7 +180,8 @@ chmod 755 repo                                                # Configura a perm
 export PATH=$PATH:~/bin/                                      # Adiciona o diretório ~/bin/ no PATH
 echo "export PATH=$PATH:~/bin/" >> ~/.bashrc                  # Executado quando um terminal novo é aberto
 ```
-**`Notas:`** O comando `echo "export PATH=$PATH:~/bin/" >> ~/.bashrc` adiciona o diretório `~/bin` à variável de ambiente `PATH` dentro do arquivo de configuração do Bash (.bashrc), permitindo que scripts ou binários nessa pasta sejam executados de qualquer lugar do terminal."
+> **Notas:** <br>
+> O comando `echo "export PATH=$PATH:~/bin/" >> ~/.bashrc` adiciona o diretório `~/bin` à variável de ambiente `PATH` dentro do arquivo de configuração do Bash (.bashrc), permitindo que scripts ou binários nessa pasta sejam executados de qualquer lugar do terminal."
 
 ### 4. Inicialização o Repo do LineageOS/AOSP
 Crie um diretório para armazenar o código-fonte do AOSP:
@@ -193,7 +194,8 @@ Inicialize o repositório Repo dentro do diretório:
 ```bash
 repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
 ```
-**`Notas:`** A opção `--depth=1` configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
+> **Notas:** <br>
+> A opção `--depth=1` configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
 
 #### 4.1. Sincronização do código (LineageOS/AOSP)
 Processo executado para deixar o diretório local com o mesmo código do servidor remoto ("sincronização"). A sincronização baixa todo o código-fonte do LineageOS/AOSP. Para sincronizar o repositório local, execute:
@@ -231,23 +233,137 @@ Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é nece
 cd ~/android/lineage23
 source build/envsetup.sh
 ```
-**`Notas:`** O `source` executa comandos de um script mudando o ambiente do terminal atual (ao invés de criar um novo ambiente para o script). Já o `envsetup.sh` é o script que configura no ambiente uma série de funções/comandos que facilitam o uso do AOSP. Este script precisa ser executado sempre que você abre um novo terminal.
+> **Notas:** <br>
+> O `source` executa comandos de um script mudando o ambiente do terminal atual (ao invés de criar um novo ambiente para o script). Já o `envsetup.sh` é o script que configura no ambiente uma série de funções/comandos que facilitam o uso do AOSP. Este script precisa ser executado sempre que você abre um novo terminal.
 
-Selecione o produto (versão do Android) que será executado pelo emulador:
+Execute o comando para configurar o dispositivo específico para build:
 ```bash
-lunch lineage_sdk_phone_x86_64-bp2a-userdebug
+breakfast nio
 ```
-**`Notas:`** O comando `lunch` seleciona o produto de destino que será trabalhado na sessão do terminal. Portanto, é configurado uma série de variáveis de ambiente do seu terminal relacionadas ao dispositivo selecionado.
 
-### 6. Compilação e execução do LineageOS/AOSP pelo emulador
-Para compilar execute o comando:
+> **Notas:** <br>
+> No ecossistema de desenvolvimento da LineageOS, é necessário executar o comando `breakfast` que é uma função estendida do ambiente de build (envsetup.sh) projetada para automatizar a configuração de dispositivos específicos.
+>
+> _Definição_ <br>
+> O comando breakfast <codinome_do_dispositivo> é utilizado para preparar a árvore de fontes para a compilação de um dispositivo alvo. Ele combina a configuração de variáveis de ambiente com a resolução automática de dependências de repositórios.
+>
+> _Funcionamento Interno_ <br>
+> Ao executar o comando (ex: breakfast nio), o sistema realiza as seguintes operações:
+> - **Invocação do Roomservice**: O script consulta o utilitário roomservice.py, que verifica se os repositórios necessários para o dispositivo > (Device Tree, Kernel e Vendor) estão presentes localmente no diretório .repo/local_manifests/.
+> - **Resolução de Dependências**: Caso os fontes não sejam encontrados, o roomservice consulta os repositórios oficiais da LineageOS no GitHub. Se houver uma correspondência para o codinome fornecido, ele baixa automaticamente os manifestos necessários.
+> - **Configuração de Build (Lunch)**: Após garantir que os fontes estão presentes, o comando executa internamente o comando lunch, selecionando o alvo correspondente (geralmente no formato lineage_<codinome>-userdebug).
+
+#### 5.1. Configuração de blobs proprietárias
+Diferente do Android (que é código aberto), **os drivers para componentes específicos** como o processador Snapdragon 870, o modem, os sensores da câmera e o leitor de digitais são de propriedade da **Motorola** e da **Qualcomm**.
+- A LineageOS **não tem permissão legal para hospedar esses arquivos binários** diretamente no GitHub deles.
+- Por isso, o repositório que você baixado tem apenas o **"esqueleto" das instruções de build** faltando os arquivos reais para fazer o hardware funcionar.
+
+Para completar a configuração é necessário excutar o script **`extract-files.py`** para extrair esses arquivos diretamente de um dispositivo que já esteja rodando o sistema. Para isso executes as seguintes etapas e comandos:
+
+1. Conecte o celular via usb com sistema operacional e em modo desenvolvedor configurado para modo usb e root debbuging.
+2. No terminal execute os comandos:
 ```bash
-m
+adb root
+cd ~/android/lineage/device/motorola/nio/
 ```
-E para executar o emulação do Android após a compilação, execute:
+
+> **ATENÇÃO:** <br>
+> Caso o adb não detecte ou reconheça os dispositivo, execute os passos da secção 5.2 para solucionar o problema. <br>
+> Ex.:
+> ```
+> adb devices
+> List of devices attached
+> ```
+
+
+3. Execute script:
 ```bash
-emulator &      # Executa o emulator em background (sem prender o terminal)
+./extract-files.py
 ```
+
+#### 5.2 📱 Configuração de ADB no Ubuntu para Dispositivos Android (Motorola G100)
+**A. Contexto do Problema**
+
+Durante a configuração do ambiente de desenvolvimento Android no Ubuntu, o dispositivo Motorola G100 não é listado pelo comando
+**`adb devices`** nas condições em que o cabo USB estar conectado e a Depuração USB habilitada no aparelho. Portanto, o ADB não reconhece o dispositivo, impedindo o uso de comandos de desenvolvimento, debug e flash.
+
+**B. Verificação Inicial: Detecção USB pelo Sistema Operacional** 
+
+O primeiro passo foi verificar se o kernel Linux estava detectando o dispositivo USB corretamente, é utilizando o comando:
+```bash
+lsusb
+```
+Resultado observado:
+```bash
+Bus 003 Device 102: ID 18d1:4e11 Google Inc. Nexus One
+```
+
+**Interpretação técnica:** <br>
+- **`18d1`** → Vendor ID do Google
+- **`4e11`** → Interface ADB (Android Debug Bridge)
+- **`Nexus One`** → Identificação legada do ADB
+
+**C. Entendimento do Problema Real**
+
+No Linux, não existem “drivers ADB” como no Windows.
+O acesso a dispositivos USB é controlado por **regras udev**.
+
+**Sem essas regras:**
+- O dispositivo aparece no lsusb
+- Mas o usuário não tem permissão de acesso
+- O ADB não lista o dispositivo em adb devices
+
+**Além disso:**
+- Dispositivos Android podem se apresentar com Vendor ID do fabricante (ex: Motorola) 
+- Ou com Vendor ID do Google (18d1) quando em modo ADB
+
+👉 Para este caso, o sistema não tinha permissão para o **Vendor ID 18d1**.
+
+**D. Solução: Configuração das Regras udev**
+Crie um arquivo de regras Android
+```bash
+sudo nano /etc/udev/rules.d/51-android.rules
+```
+
+Adicione as seguintes linhas:
+```bash
+SUBSYSTEM=="usb", ATTR{idVendor}=="22b8", MODE="0666", GROUP="plugdev"
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666", GROUP="plugdev"
+```
+
+> **Explicação das regras:**
+> 
+> | Campo | Descrição |
+> | :--- | :--- |
+> | `SUBSYSTEM=="usb"` | Aplica a regra a dispositivos USB |
+> | `idVendor=="22b8"` | Motorola (modo fastboot / fabricante) |
+> | `idVendor=="18d1"` | Google (modo ADB) |
+> | `MODE="0666"` | Permissão de leitura/escrita para usuários |
+> | `GROUP="plugdev"` | Permite acesso a usuários do grupo plugdev |
+
+Recarrege regras **udev**:
+```bash
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+Após isso, o cabo USB deve ser desconectado e reconectado. Além disso, reinicialize do Servidor ADB para garantir que o ADB aplique as novas permissões:
+```bash
+adb kill-server
+adb start-server
+adb devices
+```
+
+
+### 6. Compilação LineageOS/AOSP 
+Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando **`mka kernel`**:
+```bash
+croot
+mka kernel
+```
+
+### 7. Flash na ROM do Motorola G100
+
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
