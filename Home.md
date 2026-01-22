@@ -203,6 +203,7 @@ Processo executado para deixar o diretório local com o mesmo código do servido
 repo sync -c -j$(nproc)
 ```
 
+---
 #### 4.2. Tratamento de Binários Grandes (Git LFS) e WebView
 Durante a sincronização, o Android utiliza binários pré-compilados do Chromium (WebView). Se o Git LFS não estiver configurado corretamente, o build falhará ocasionando um erro java.util.zip.ZipException: zip END header not found.
 
@@ -226,11 +227,12 @@ cd ~/android/lineage23
 ls -lh external/chromium-webview/prebuilt/x86_64/webview.apk
 # Saída esperada: ~311M
 ```
+---
 
 ### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
 Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
 ```bash
-cd ~/android/lineage23
+cd ~/android/lineage21
 source build/envsetup.sh
 ```
 > **Notas:** <br>
@@ -258,13 +260,21 @@ Diferente do Android (que é código aberto), **os drivers para componentes espe
 - A LineageOS **não tem permissão legal para hospedar esses arquivos binários** diretamente no GitHub deles.
 - Por isso, o repositório que você baixado tem apenas o **"esqueleto" das instruções de build** faltando os arquivos reais para fazer o hardware funcionar.
 
-Para completar a configuração é necessário excutar o script **`extract-files.py`** para extrair esses arquivos diretamente de um dispositivo que já esteja rodando o sistema. Para isso executes as seguintes etapas e comandos:
+Para completar a configuração é podemos seguir dois caminhos: excutar o script **`extract-files.py`** para extrair esses arquivos diretamente de um dispositivo que já esteja rodando o sistema ou realizar o download dos repositórios **"TheMuppets"**, que contém todos os arquivos proprietários de centenas de celulares.
 
-1. Conecte o celular via usb com sistema operacional e em modo desenvolvedor configurado para modo usb e root debbuging.
+**Método A: Usar o script `extract-files.py`**
+
+Siga as seguintes etapas e comandos:
+
+1. Conecte o celular via usb com a mesma versão do sistema operacional do lineage, e em modo desenvolvedor configurado para modo usb e root debbuging.
 2. No terminal execute os comandos:
 ```bash
 adb root
-cd ~/android/lineage/device/motorola/nio/
+cd ~/android/lineage<versão>/device/motorola/nio/
+```
+3. Execute script:
+```bash
+./extract-files.py
 ```
 
 > **ATENÇÃO:** <br>
@@ -275,11 +285,9 @@ cd ~/android/lineage/device/motorola/nio/
 > List of devices attached
 > ```
 
+**Método B: Usar repositórios "TheMuppets"**
 
-3. Execute script:
-```bash
-./extract-files.py
-```
+
 
 #### 5.2 📱 Configuração de ADB no Ubuntu para Dispositivos Android (Motorola G100)
 **A. Contexto do Problema**
