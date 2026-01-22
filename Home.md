@@ -286,8 +286,25 @@ cd ~/android/lineage<versão>/device/motorola/nio/
 > ```
 
 **Método B: Usar repositórios "TheMuppets"**
+Para integrar os repositórios do TheMuppets ao seu ambiente de build, utilizamos o sistema de **Local Manifests** do comando repo.
 
+**Localização**
 
+O arquivo deve ser criado em: **`~/android/lineage21/.repo/local_manifests/nio_vendor.xml`**
+
+**Estrutura do Arquivo (Exemplo para Moto G100)**
+
+Este manifesto instrui o sincronizador a buscar os drivers específicos do modelo (nio) e os drivers comuns da plataforma Snapdragon 870 (sm8250-common).
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="muppets" fetch="https://github.com/TheMuppets" />
+
+  <project name="proprietary_vendor_motorola_nio" path="vendor/motorola/nio" remote="muppets" revision="lineage-21" />
+  <project name="proprietary_vendor_motorola_sm8250-common" path="vendor/motorola/sm8250-common" remote="muppets" revision="lineage-21" />
+</manifest>
+```
 
 #### 5.2 📱 Configuração de ADB no Ubuntu para Dispositivos Android (Motorola G100)
 **A. Contexto do Problema**
