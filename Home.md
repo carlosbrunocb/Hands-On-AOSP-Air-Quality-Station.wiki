@@ -381,7 +381,7 @@ adb devices
 
 
 ### 6. Compilação LineageOS/AOSP 
-Para compilação completa do sistema, volte ao diretório **raiz do LineageOS** e executar o comando **`brunch nio`** (**_wrapper_**: seleciona o alvo, _target_, e realiza a compilação) :
+Para compilação completa do sistema, volte ao diretório **raiz do LineageOS** e executar o comando **`brunch nio`** (wrapper - seleciona o alvo, _target_, e realiza a compilação) :
 ```bash
 croot
 brunch nio
