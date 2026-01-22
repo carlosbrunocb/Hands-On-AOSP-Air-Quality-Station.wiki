@@ -192,8 +192,14 @@ cd ~/android/lineage
 
 Inicialize o repositório Repo dentro do diretório:
 ```bash
-repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0
+repo init -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
 ```
+
+ - comando alternativo:
+```bash
+repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
+```
+
 > **Notas:** <br>
 > A opção `--depth=1` configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
 
