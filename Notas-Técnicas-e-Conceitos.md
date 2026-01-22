@@ -270,3 +270,109 @@ O **TheMuppets** é uma organização comunitária no GitHub, mantida por desenv
 * **Confiabilidade**: Os arquivos são extraídos de firmwares oficiais e verificados (Hashes) para garantir compatibilidade com a versão * específica do Android.
 * **Reprodutibilidade**: Garante que qualquer pessoa com o mesmo manifesto possa gerar a mesma build.
 
+# Comando `brunch` no LineageOS 21 (Android 14)
+
+No ecossistema AOSP / LineageOS, o comando brunch é um atalho de alto nível utilizado para configurar o ambiente de build e compilar integralmente o sistema operacional Android para um dispositivo específico.
+
+No LineageOS 21, baseado no Android 14, o brunch continua sendo o método padrão para gerar a ROM completa, incluindo kernel, framework, HALs, políticas SELinux e imagens finais.
+
+## 🔧 Sintaxe do Comando
+```bash
+brunch <device_codename>
+```
+Exemplo:
+```bash
+brunch nio
+```
+
+Onde:
+ - `nio` é o codename do dispositivo (Motorola G100 / Edge S – plataforma SM8250)
+ - O build será gerado para o **LineageOS 21 (Android 14)**
+
+## 🧩 O que o comando `brunch` faz internamente
+
+O `brunch` é um wrapper que executa, de forma sequencial e automatizada, dois comandos principais:
+```bash
+lunch lineage_<device>-userdebug
+mka bacon
+```
+
+### 1️⃣ Seleção do Target (lunch)
+
+Ao executar brunch nio, o sistema equivale a:
+```bash
+lunch lineage_nio-userdebug
+```
+
+Essa etapa:
+ - Define o produto alvo (**`lineage_nio`**)
+ - Seleciona o tipo de build (**`userdebug`**)
+ - Carrega os arquivos do device tree:
+   - `BoardConfig.mk`
+   - `device.mk`
+   - `lineage_nio.mk`
+ - Inicializa variáveis globais do ambiente de build
+
+**Variáveis relevantes configuradas:**
+ - `TARGET_DEVICE=nio`
+ - `TARGET_PRODUCT=lineage_nio`
+ - `TARGET_BUILD_VARIANT=userdebug`
+ - `PLATFORM_VERSION=14`
+ - `ANDROID_PLATFORM_VERSION=14`
+ - `LINEAGE_VERSION=21.x`
+
+### 2️⃣ Compilação Completa (mka bacon)
+
+Após a configuração do target, o comando executa:
+```bash
+mka bacon
+```
+
+Essa etapa realiza a **compilação completa do sistema**, incluindo:
+
+**🔨 Componentes compilados**
+ - Kernel Linux
+ - Device Tree Blob (DTB / DTBO)
+ - HALs (Hardware Abstraction Layer)
+ - Frameworks Android
+ - Serviços nativos
+ - Aplicações do sistema
+ - Políticas SELinux (Android 14)
+
+**📦 Imagens geradas**
+ - boot.img
+ - vendor_boot.img
+ - dtbo.img
+ - system.img
+ - vendor.img
+ - product.img
+ - lineage-21-YYYYMMDD-UNOFFICIAL-nio.zip
+
+**📁 Os artefatos finais são armazenados em:**
+```bash
+out/target/product/nio/
+```
+
+## 🧠 Quando usar brunch
+
+O comando `brunch` é indicado quando há necessidade de:
+ - Validar integração completa do sistema
+ - Compilar alterações em:
+   - HALs customizadas
+   - Frameworks AOSP
+   - Políticas SELinux
+   - Kernel ou device tree
+ - Gerar uma ROM flashável para testes ou distribuição
+
+## ⚖️ Comparação com outros comandos de build
+
+Comando                       | Finalidade
+--                            | --
+`brunch nio `                 | Build completo da ROM
+`lunch lineage_nio-userdebug` | Apenas configura o ambiente
+`mka bacon `                  | Compila após um `lunch` já definido
+`mka bootimage`               | Recompila somente o `boot.img`
+`mka systemimage`             | Recompila apenas o `system.img`
+`mka vendorimage`             | Recompila apenas o `vendor.img`
+
+</body></html>
