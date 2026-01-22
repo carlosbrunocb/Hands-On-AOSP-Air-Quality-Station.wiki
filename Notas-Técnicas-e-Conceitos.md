@@ -115,6 +115,7 @@ As regras udev:
  - Devem ser específicas para evitar permissões excessivas
 Em ambientes de desenvolvimento, permitir acesso a dispositivos Android é considerado seguro e padrão.
 
+---
 
 # ADB e Fastboot
 
@@ -130,9 +131,7 @@ Em ambientes de desenvolvimento, permitir acesso a dispositivos Android é consi
 
 # Diferença entre driver e permissão
 
-# Comandos Utilitários
-
-Esta seção descreve comandos utilitários utilizados ao longo do processo de configuração, build, flash e debug do sistema Android, com foco no entendimento conceitual de cada comando e seu impacto no fluxo de desenvolvimento.
+# Comando `mka` (Build)
 
 ## O que é o comando mka
 
@@ -270,6 +269,8 @@ O **TheMuppets** é uma organização comunitária no GitHub, mantida por desenv
 * **Confiabilidade**: Os arquivos são extraídos de firmwares oficiais e verificados (Hashes) para garantir compatibilidade com a versão * específica do Android.
 * **Reprodutibilidade**: Garante que qualquer pessoa com o mesmo manifesto possa gerar a mesma build.
 
+---
+
 # Comando `brunch` no LineageOS 21 (Android 14)
 
 No ecossistema AOSP / LineageOS, o comando brunch é um atalho de alto nível utilizado para configurar o ambiente de build e compilar integralmente o sistema operacional Android para um dispositivo específico.
@@ -375,4 +376,21 @@ Comando                       | Finalidade
 `mka systemimage`             | Recompila apenas o `system.img`
 `mka vendorimage`             | Recompila apenas o `vendor.img`
 
-</body></html>
+## 🧪 Tipos de Build (Build Variants)
+
+Variante    | Características
+--          | --
+`user`      | Produção, sem root, logs restritos
+`userdebug` | Debug habilitado, `adb root`, logs estendidos
+`eng`       | Engenharia, sem otimizações, uso interno
+
+## 🔐 Impacto no SELinux (Android 14)
+
+Durante o brunch:
+ - As políticas SELinux são compiladas e validadas
+ - Violações resultam em erro de build
+ - Mudanças em HALs ou serviços nativos exigem:
+   - Atualização de sepolicy
+   - Correta definição de contextos e permissões
+
+Isso torna o `brunch` essencial para **validar alterações de baixo nível**.
