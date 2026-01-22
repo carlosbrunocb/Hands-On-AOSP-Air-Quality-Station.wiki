@@ -254,3 +254,19 @@ Uso principal | Desenvolvimento de kernel | Teste de boot
 > **`mka bootimage`** é um processo mais completo, enquanto
 > **`mka kernel`** é focado exclusivamente no kernel.
 
+# Gerenciando Arquivos Proprietários com TheMuppets
+## 1. Introdução
+No desenvolvimento de _custom ROMs_ baseadas no Android Open Source Project (AOSP) e LineageOS, o sistema é dividido em duas partes principais:
+1. **Código Aberto (Open Source)**: Lógica do Android, Kernel e árvores de dispositivos (disponíveis nos repositórios oficiais).
+2. **Arquivos Proprietários (Blobs)**: Drivers binários compilados (Câmera, GPU, Sensores, Modem) que pertencem às fabricantes (ex: Motorola, Qualcomm).
+
+Devido a questões de licenciamento e direitos autorais (DMCA), o **LineageOS não hospeda os arquivos proprietários em seus repositórios oficiais**.
+
+## 2. O que é o TheMuppets?
+O **TheMuppets** é uma organização comunitária no GitHub, mantida por desenvolvedores e membros da comunidade LineageOS. Eles hospedam **repositórios "vendor"** que contêm todos os arquivos binários necessários para que a compilação de um dispositivo específico seja bem-sucedida.
+
+### Características do TheMuppets
+* **Facilidade**: Não requer o dispositivo físico conectado via USB para extrair arquivos.
+* **Confiabilidade**: Os arquivos são extraídos de firmwares oficiais e verificados (Hashes) para garantir compatibilidade com a versão * específica do Android.
+* **Reprodutibilidade**: Garante que qualquer pessoa com o mesmo manifesto possa gerar a mesma build.
+
