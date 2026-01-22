@@ -186,13 +186,13 @@ echo "export PATH=$PATH:~/bin/" >> ~/.bashrc                  # Executado quando
 ### 4. Inicialização o Repo do LineageOS/AOSP
 Crie um diretório para armazenar o código-fonte do AOSP:
 ```bash
-mkdir -p ~/android/lineage21
-cd ~/android/lineage21
+mkdir -p ~/android/lineage
+cd ~/android/lineage
 ```
 
 Inicialize o repositório Repo dentro do diretório:
 ```bash
-repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0
+repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
 ```
 > **Notas:** <br>
 > A opção `--depth=1` configura o Git para baixar apenas a versão mais atual do código-fonte, sem baixar todo o histórico dos repositórios.
@@ -217,9 +217,9 @@ file external/chromium-webview/prebuilt/x86_64/webview.apk
 > **Solução Passo a Passo** <br>
 1. **`Forçar o Download dos Binários`**: Entre na pasta do projeto e force o pull dos arquivos grandes:
 ```Bash
-cd ~/android/lineage21/external/chromium-webview/prebuilt/x86_64
+cd ~/android/lineage/external/chromium-webview/prebuilt/x86_64
 git lfs pull
-cd ~/android/lineage21
+cd ~/android/lineage
 ```
 2. **`Verificar a Integridade`**: O arquivo deve ter aproximadamente 311MB e ser identificado como um pacote Android:
 ```Bash
@@ -231,7 +231,7 @@ ls -lh external/chromium-webview/prebuilt/x86_64/webview.apk
 ### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
 Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
 ```bash
-cd ~/android/lineage21
+cd ~/android/lineage
 source build/envsetup.sh
 ```
 > **Notas:** <br>
@@ -269,7 +269,7 @@ Siga as seguintes etapas e comandos:
 2. No terminal execute os comandos:
 ```bash
 adb root
-cd ~/android/lineage<versão>/device/motorola/nio/
+cd ~/android/lineage/device/motorola/nio/
 ```
 3. Execute script:
 ```bash
@@ -289,7 +289,7 @@ Para integrar os repositórios do TheMuppets ao seu ambiente de build, utilizamo
 
 **Localização**
 
-O arquivo deve ser criado em: **`~/android/lineage21/.repo/local_manifests/nio_vendor.xml`**
+O arquivo deve ser criado em: **`~/android/lineage/.repo/local_manifests/nio_vendor.xml`**
 
 **Estrutura do Arquivo (Exemplo para Moto G100)**
 
