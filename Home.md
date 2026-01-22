@@ -381,10 +381,10 @@ adb devices
 
 
 ### 6. Compilação LineageOS/AOSP 
-Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando **`mka kernel`**:
+Para compilação completa do sistema, volte ao diretório **raiz do LineageOS** e executar o comando **`brunch nio`** (**_wrapper_**: seleciona o alvo, _target_, e realiza a compilação) :
 ```bash
 croot
-mka kernel
+brunch nio
 ```
 
 ### 7. Flash na ROM do Motorola G100
