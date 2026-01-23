@@ -360,6 +360,7 @@ O acesso a dispositivos USB é controlado por **regras udev**.
 👉 Para este caso, o sistema não tinha permissão para o **Vendor ID 18d1**.
 
 **D. Solução: Configuração das Regras udev**
+
 Crie um arquivo de regras Android
 ```bash
 sudo nano /etc/udev/rules.d/51-android.rules
