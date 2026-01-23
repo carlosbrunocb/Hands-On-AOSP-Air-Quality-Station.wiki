@@ -196,7 +196,7 @@ repo init -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
 ```
 
 > **Notas:** <br>
-> O parâmetro **`--git-lfs`** instrui a ferramenta **Repo a habilitar e integrar o Git LFS (Large File Storage) **durante a sincronização dos repositórios. Com isso, arquivos de grande porte (como blobs binários, firmware, imagens e prebuilts) são automaticamente baixados em seu conteúdo real, em vez de permanecerem apenas como ponteiros de texto (.gitattributes) no repositório.
+> O parâmetro **`--git-lfs`** instrui a ferramenta **Repo a habilitar e integrar o Git LFS (Large File Storage)** durante a sincronização dos repositórios. Com isso, arquivos de grande porte (como blobs binários, firmware, imagens e prebuilts) são automaticamente baixados em seu conteúdo real, em vez de permanecerem apenas como ponteiros de texto (.gitattributes) no repositório.
 >
 > **`Atenção`** Esse parâmetro não instala o **Git LFS**, mas garante que ele seja utilizado corretamente durante o **`repo sync`**, desde que o **`git-lfs`** esteja previamente instalado no sistema.
 
