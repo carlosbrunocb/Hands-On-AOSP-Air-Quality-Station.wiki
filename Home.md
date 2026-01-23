@@ -300,7 +300,7 @@ cd ~/android/lineage/device/motorola/nio/
 > List of devices attached
 > ```
 
-**Método B: Usar repositórios "TheMuppets"**
+**Método B: Usar repositórios "TheMuppets"** <br>
 Para integrar os repositórios do TheMuppets ao seu ambiente de build, utilizamos o sistema de **Local Manifests** do comando repo.
 
 **Localização**
