@@ -195,6 +195,11 @@ Inicialize o repositório Repo dentro do diretório:
 repo init -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
 ```
 
+> **Notas:** <br>
+> O parâmetro **`--git-lfs`** instrui a ferramenta **Repo a habilitar e integrar o Git LFS (Large File Storage) **durante a sincronização dos repositórios. Com isso, arquivos de grande porte (como blobs binários, firmware, imagens e prebuilts) são automaticamente baixados em seu conteúdo real, em vez de permanecerem apenas como ponteiros de texto (.gitattributes) no repositório.
+>
+> **`Atenção`** Esse parâmetro não instala o **Git LFS**, mas garante que ele seja utilizado corretamente durante o **`repo sync`**, desde que o **`git-lfs`** esteja previamente instalado no sistema.
+
  - comando alternativo:
 ```bash
 repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
@@ -209,6 +214,12 @@ Processo executado para deixar o diretório local com o mesmo código do servido
 repo sync -c -j$(nproc)
 ```
 
+> **`Falha [Chromium (WebView)]`**: Se na etapa de sincronização o for gerado um ponteiro (arquivo de texto ACSII) na pasta `chromium-webview/prebuilt/arm64/` e não estiver o arquivo **`webview.apk`** completo com tamanho entre **160~240M** tente **executar os passos na secção 4.2 para solucionar o problema manualmente**.
+> ```bash
+> ls -lha ~/android/lineage/external/chromium-webview/prebuilt/arm64/webview.apk
+> -rw-rw-r-- 1 cb-dev cb-dev 237M jan 22 22:28 external/chromium-webview/prebuilt/arm64/webview.apk
+> ```
+
 #### 4.2. Tratamento de Binários Grandes (Git LFS) e WebView
 Durante a sincronização, o Android utiliza binários pré-compilados do Chromium (WebView). Se o Git LFS não estiver configurado corretamente, o build falhará ocasionando um erro java.util.zip.ZipException: zip END header not found.
 
@@ -216,23 +227,22 @@ Durante a sincronização, o Android utiliza binários pré-compilados do Chromi
 **Diagnóstico do Problema** <br>
 Se o arquivo abaixo tiver apenas alguns bytes e for do tipo ASCII text, ele é apenas um ponteiro e o binário real não foi baixado:
 ```bash
-file external/chromium-webview/prebuilt/x86_64/webview.apk
+file external/chromium-webview/prebuilt/arm64/webview.apk
 ```
 <br>
 
 > **Solução Passo a Passo** <br>
 1. **`Forçar o Download dos Binários`**: Entre na pasta do projeto e force o pull dos arquivos grandes:
 ```Bash
-cd ~/android/lineage/external/chromium-webview/prebuilt/x86_64
+cd ~/android/lineage/external/chromium-webview/prebuilt/arm64
 git lfs pull
 cd ~/android/lineage
 ```
-2. **`Verificar a Integridade`**: O arquivo deve ter aproximadamente 311MB e ser identificado como um pacote Android:
+2. **`Verificar a Integridade`**: O arquivo deve ter aproximadamente 160~320MB e ser identificado como um pacote Android:
 ```Bash
-ls -lh external/chromium-webview/prebuilt/x86_64/webview.apk
+ls -lh external/chromium-webview/prebuilt/arm64/webview.apk
 # Saída esperada: ~311M
 ```
-
 
 ### 5. Configuração do Ambiente LineageOS/AOSP para compilação (build)
 Antes de compilar ou usar qualquer um dos comandos específicos do AOSP, é necessário configurar o ambiente (terminal) usando o script envsetup.sh abaixo:
