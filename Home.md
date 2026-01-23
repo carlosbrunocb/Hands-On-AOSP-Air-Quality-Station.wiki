@@ -402,8 +402,86 @@ croot
 brunch nio
 ```
 
-### 7. Flash na ROM do Motorola G100
+### 7. [FLASH] Instalação da ROM no Motorola G100 (Fastboot & Recovery)
+Descrição passo a passo da etapa do processo de instalação da imagem compilada (**LineageOS 21 | Android 14**) no dispositivo. O procedimento envolve a atualização do Recovery via Fastboot, a limpeza obrigatória das partições (Format Data) e a instalação do sistema via ADB Sideload.
 
+> ```
+> ATENÇÃO: Este procedimento apaga todos os dados do armazenamento interno do dispositivo. Certifique-se de ter um backup.
+> ```
+
+#### 7.1. Localização e Verificação dos Arquivos
+
+Após a compilação (`brunch nio`), os arquivos necessários estarão no diretório de saída. Navegue até ele e verifique a existência das imagens:
+
+```bash
+cd ~/android/lineage/out/target/product/nio/
+ls -lh boot.img dtbo.img vendor_boot.img lineage-*.zip
+```
+
+**Arquivos obrigatórios**:
+ - `boot.img`: Imagem de boot (Kernel).
+ - `dtbo.img`: Overlay da árvore de dispositivos (Device Tree Blob Overlay).
+ - `vendor_boot.img`: Imagem de boot do fornecedor (contém o ramdisk do recovery).
+ - `lineage-21.0-xxxxxxxx-UNOFFICIAL-nio.zip`: O pacote de instalação do sistema.
+
+#### 7.2. Atualização das Imagens de Partição (Fastboot)
+
+O Motorola G100 utiliza partições A/B, onde o ambiente de recuperação (Recovery) está integrado às imagens de boot.
+1. Conecte o dispositivo ao computador via USB.
+2. Reinicie o dispositivo em modo Bootloader/Fastboot:
+
+```bash
+adb reboot bootloader
+```
+
+> **Alternativa física**: Com o celular desligado, segure **`Volume Menos + Power`**.
+
+3. Execute os comandos abaixo para gravar as novas imagens nas partições ativas:
+
+```bash
+fastboot flash boot boot.img
+fastboot flash dtbo dtbo.img
+fastboot flash vendor_boot vendor_boot.img
+```
+
+#### 7.3. Acesso ao Recovery e Formatação (Format Data)
+
+Devido a execução de instalação de uma nova ROM, é **mandatório** formatar a partição de dados para remover a criptografia antiga e evitar bootloops.
+1. No celular (ainda na **tela de Bootloader**), use os **botões de volume para selecionar** a opção **`Recovery Mode`** e pressione **Power**.
+2. Ao iniciar o LineageOS Recovery (ícone roxo/laranja), navegue via toque:
+   - Vá em **`Factory Reset`**.
+   - Selecione **`Format data / factory reset`**.
+   - Confirme a ação selecionando **`Format data`**.
+
+> **Nota:** Aguarde a mensagem **`"Data wipe complete"`** no rodapé da tela antes de prosseguir.
+
+#### 7.4. Instalação do Sistema (ADB Sideload)
+
+Com a partição de dados limpa, será realizado o **envio e instalação do pacote ZIP**.
+1. No celular, volte ao menu principal do Recovery (seta no canto superior esquerdo).
+2. Selecione `Apply Update` &#10230; `Apply from ADB`.
+3. No terminal do computador, envie o pacote de instalação pelo comando:
+
+```bash
+adb sideload lineage-21.0-20260123-UNOFFICIAL-nio.zip
+```
+
+> **Comportamentos Esperados durante a Instalação:**
+>
+> - **Aviso de Assinatura**: O celular exibirá a mensagem: "Signature verification failed" ou "Install anyway?". Isso ocorre porque a build é "UNOFFICIAL" e assinada com chaves de teste.
+>   - **`👉 Ação`** Toque em Yes no celular.
+>
+> - **Barra de Progresso (Terminal)**: É normal que o terminal pare em **47%** com a mensagem **`Total xfer: 1.00x`**. Isso **não é um erro**. O ADB reporta o fim da transferência do arquivo, enquanto a instalação continua no celular. 
+>   - **`👉 Ação`** Verifique a tela do celular. Se o rodapé exibir **"Script succeeded: result was [1.000000]"**, a instalação foi concluída com sucesso.
+
+#### 7.5. Finalização e Primeiro Boot
+
+1. Após a conclusão do sideload, o celular retornará ao menu do Recovery.
+2. (Opcional) Se desejar instalar Google Apps (GApps), faça um Reboot to Recovery (Advanced > Reboot to recovery) e repita o processo de sideload com o pacote GApps.
+3. Para finalizar, selecione:
+   - **`Reboot system now`**
+
+O dispositivo irá reiniciar. O **primeiro boot pode levar entre 2 a 5 minutos até a exibição da animação** de inicialização do LineageOS.
 
 ## <a id="Firmware"></a> <img width="24" height="24" src="https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-cyber-security-solid-solidglyph-m-oki-orlando.png" alt="external-firmware-cyber-security-solid-solidglyph-m-oki-orlando"/> Firmware
 
