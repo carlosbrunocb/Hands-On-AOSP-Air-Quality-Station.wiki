@@ -183,3 +183,178 @@ adb devices
 List of devices attached
 192.168.1.8:38751    device
 ```
+
+# Atualização do Kernel via Fastboot (Inclusão de Novos Drivers)
+
+Esta seção descreve o fluxo completo para recompilar **apenas o kernel/boot.img** após alterações em configurações de drivers (ex: USB Serial) e atualizar o dispositivo via Fastboot, sem recompilar a ROM inteira.
+
+## Pré-requisitos
+
+* Ambiente de build LineageOS configurado e funcional
+* Árvore de fontes sincronizada (`repo sync` concluído)
+* Dispositivo com bootloader desbloqueado
+* ADB e Fastboot instalados
+* Kernel configurado e integrado ao device tree
+
+
+## 1) Modificar as configurações do kernel
+
+Exemplo: habilitar drivers USB Serial para ESP32 e adaptadores comuns.
+
+Arquivo:
+
+```bash
+nano ~/android/lineage/kernel/motorola/sm8250/arch/arm64/configs/vendor/ext_config/nio-default.config
+```
+
+Adicionar:
+
+```bash
+# --- Drivers USB Serial para Estação de Qualidade do Ar (ESP32) ---
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_GENERIC=y
+CONFIG_USB_SERIAL_CP210X=y
+CONFIG_USB_SERIAL_CH341=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
+CONFIG_USB_ACM=y
+```
+
+## 2) Voltar para a raiz do projeto
+
+```
+croot
+```
+
+## 3) Limpeza opcional do kernel (recomendado se houver erro de build)
+
+```
+cd kernel/motorola/sm8250
+make mrproper
+cd ../../../..
+```
+
+> **Observação**: esta limpeza remove artefatos antigos do kernel. Não é necessária em todo rebuild.
+
+## 4) Recompilar apenas a imagem de boot
+
+```
+mka bootimage
+```
+
+> Isso irá gerar uma nova `boot.img` com o kernel atualizado.
+
+## 5) Localizar a nova boot.img
+
+```
+cd out/target/product/nio/
+ls -lh boot.img
+```
+
+## 6) Reiniciar o dispositivo em modo bootloader
+
+Dispositivo conectado via adb use:
+
+```
+adb reboot bootloader
+```
+
+Se o dispositivo não inicializa, conecta via adb ou o touch não funciona:
+
+* Desligue o aparelho
+* Pressione **Volume – + Power** até entrar no Fastboot
+
+## 7) Verificar conexão Fastboot
+
+```
+fastboot devices
+```
+
+Deve retornar algo como:
+
+```
+0075632217	fastboot
+```
+
+## 8) Flash da nova imagem de boot
+
+```
+fastboot flash boot boot.img
+```
+
+## 9) Reiniciar o sistema
+
+```
+fastboot reboot
+```
+
+## 10) Verificação em runtime (exemplo: USB Serial)
+
+Após o boot:
+
+```
+adb shell dmesg | grep -iE "cp210|ch34|ftdi|usbserial|cdc"
+```
+
+Saída esperada (exemplo):
+
+```
+usbcore: registered new interface driver usbserial_generic
+usbcore: registered new interface driver ch341
+usbcore: registered new interface driver cp210x
+usbcore: registered new interface driver ftdi_sio
+usbcore: registered new interface driver cdc_acm
+```
+
+Conectar o ESP32 e validar:
+
+```
+adb shell dmesg | grep cp210x
+adb shell ls -l /dev/ttyUSB*
+```
+
+Saída esperada:
+
+```
+cp210x 1-1:1.0: cp210x converter detected
+usb 1-1: cp210x converter now attached to ttyUSB0
+crw-rw---- 1 bluetooth bluetooth 188,   0 /dev/ttyUSB0
+```
+
+## Observações importantes
+
+* Este fluxo atualiza **apenas o kernel** (boot.img)
+* Não altera `system`, `vendor` ou `dtbo`
+* Ideal para:
+  * novos drivers
+  * ajustes de config
+  * debug rápido
+
+## Problemas comuns
+
+### Bootloop após flash
+
+* Reverter para boot.img anterior:
+
+```
+fastboot flash boot boot.img.backup
+```
+
+### Dispositivo não reconhece USB Serial
+
+* Verificar se o driver está habilitado:
+
+```
+adb shell zcat /proc/config.gz | grep USB_SERIAL
+```
+
+* Verificar logs:
+
+```
+adb shell dmesg | grep usb
+```
+
+---
+
+## Conclusão
+
+Este procedimento permite iterar rapidamente em mudanças de kernel sem recompilar toda a ROM, reduzindo o tempo de ciclo e facilitando o debug de drivers e integrações de hardware.
