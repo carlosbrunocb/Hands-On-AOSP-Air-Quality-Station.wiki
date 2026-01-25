@@ -26,6 +26,7 @@ Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP
 >     CONFIG_USB_SERIAL_FTDI_SIO: Suporte a chips FTDI (comuns em placas industriais).
 >     CONFIG_USB_ACM: Suporte a USB Nativo (ESP32-S2/S3).
 
+# 🔌 Habilitando Comunicação Serial USB (ESP32/Arduino)
 ## 🛠️ Etapa 1: Habilitar Drivers no Kernel (Kernel Config)
 **Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel reconheça o hardware e crie automaticamente o arquivo de dispositivo (ex: `/dev/ttyUSB0` ou `/dev/ttyACM0`).
 
@@ -68,25 +69,6 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 > - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
 > - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo.
 
-### 1.1. Cenário A: Prototipagem em Emulador (x86_64)
-No ambiente de emulação, o Kernel genérico (Goldfish) do Android 16, por padrão, já possui os drivers como módulos. O desafio não é a compilação, mas sim o redirecionamento do hardware físico do PC para dentro da máquina virtual.
-
-**Ação Prática: USB Passthrough (Redirecionamento)**
-1. Conecte o ESP32 no seu PC (Host Linux).
-2. Identifique o **VendorID** e o **ProductID** do chip serial (CP210x, FTDI ou CH341):
-```Bash
-lsusb
-```
-**Exemplo de saída**: `Bus 001 Device 005: ID **10c4:ea60** Silicon Labs CP210x...` (O ID é `10c4:ea60`).
-
-3. Inicie o emulador via terminal, forçando a passagem do hardware USB para o Android:
-```Bash
-emulator -writable-system -qemu -device qemu-xhci,id=xhci -device usb-host,bus=xhci.0,vendorid=0x0403,productid=0x6001 &
-```
-4. Validação: Dentro do Android, abra o shell e verifique se o arquivo foi criado:
-```Bash
-adb shell ls -l /dev/ttyUSB*
-```
 
 #### 1.1.1. Integração de Drivers USB-Serial no Kernel
 Processo de integração nativa de drivers USB-Serial no Kernel do Android (LineageOS 23/Android 16), permitindo a comunicação direta com dispositivos como o ESP32 via emulador.
@@ -143,44 +125,7 @@ ou <br>
 
 Se essas linhas forem mostradas no terminal, o kernel reconheceu o hardware e o driver correto foi associado a ele.
 
-#### 1.1.2. Preparação do Host: Liberando o ESP32 para o Emulador
-Antes de iniciar o emulador, é necessário garantir que o Linux (Ubuntu) não carregue o driver serial automaticamente. Se o driver estiver ativo no Host, o recurso ficará "ocupado" e não poderá ser redirecionado (Passthrough).
 
-**`Solução A`: Desativação Temporária (Recomendado)**
-
-Sempre que for iniciar uma sessão de teste, deve-se descarregar os módulos do kernel do Ubuntu:
-```Bash
-# Remove os drivers comuns que podem estar "segurando" o ESP32
-sudo modprobe -r cp210x
-sudo modprobe -r ch341
-sudo modprobe -r ftdi_sio
-sudo modprobe -r usbserial
-```
-
-**`Ação B`: Desativação Permanente (Via Blacklist)**
-
-Se a máquina for dedicada apenas ao desenvolvimento AOSP, você pode impedir que o Ubuntu carregue esses drivers para sempre.
-
-1. Crie ou edite o arquivo de blacklist:
-```Bash
-sudo nano /etc/modprobe.d/blacklist-esp32.conf
-```
-
-2. Adicione as seguintes linhas:
-```bash
-# Impedir que o Host carregue drivers para permitir Passthrough ao Emulador
-blacklist cp210x
-blacklist ch341
-blacklist ftdi_sio
-blacklist usbserial
-```
-
-3. Atualize o sistema de boot:
-```Bash
-sudo update-initramfs -u
-```
-
-**`Nota Crítica`**: Após fazer isso, se você tentar usar o ESP32 diretamente no Ubuntu (ex: via Arduino IDE no Linux), ele não funcionará. O dispositivo só estará visível para o Emulador Android.
 
 ### 1.2. Cenário B: Produção no Motorola G100 (nio / ARM64)
 Para o hardware real, os drivers de microcontroladores costumam vir desativados por padrão pelos fabricantes (OEMs) precisando ser habilitado no código-fonte do Kernel da Motorola que o LineageOS gerencia.
@@ -214,6 +159,7 @@ adb shell ls -l /dev/ttyACM*
 -----------
 
 2. Configuração de Permissões de Dispositivo (ueventd)
+
 
 O Android, por padrão, restringe o acesso aos arquivos em /dev apenas ao usuário root. Para que a nossa HAL (que roda com usuário de sistema ou restrito) acesse o USB, precisamos configurar o daemon de eventos (ueventd).
 2.1. Arquivo Modificado
