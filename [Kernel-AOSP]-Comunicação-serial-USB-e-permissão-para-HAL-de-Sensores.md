@@ -261,136 +261,216 @@ Essa base prepara o ambiente para as próximas etapas:
 * Ajustes de políticas SELinux;
 * Implementação da HAL de comunicação serial.
 
+# 🔐 Liberação da Porta Serial USB no Android (ueventd)
 
-#### 1.1.1. Integração de Drivers USB-Serial no Kernel
-Processo de integração nativa de drivers USB-Serial no Kernel do Android (LineageOS 23/Android 16), permitindo a comunicação direta com dispositivos como o ESP32 via emulador.
-<br><br>
-**a. Alteração de Módulo (`m`) para Embutido (`y`)** <br>
-Para garantir a comunicação com o ESP32 sem a necessidade de gerenciar o carregamento manual de módulos (insmod) ou depender da estrutura de pastas `/lib/modules` no Android, alteramos o driver para ser compilado dentro do binário do Kernel.
+Esta seção documenta o processo de **liberação da porta serial USB** (`/dev/ttyUSB*` e `/dev/ttyACM*`) no **LineageOS / AOSP**, resolvendo o conflito padrão existente em dispositivos baseados em **Qualcomm**, onde interfaces USB-Serial são frequentemente atribuídas ao grupo `bluetooth`.
 
-**Arquivos Modificados** <br>
-Edite os fragmentos de configuração do Kernel de acordo com a versão utilizada pelo seu emulador:
-- **`kernel/configs/v/android-6.1/android-base.config`**
-- **`kernel/configs/v/android-6.6/android-base.config`**
+Essa etapa complementa a **habilitação dos drivers no Kernel**, garantindo que a interface criada possa ser acessada corretamente pela **HAL e pelo User Space**.
 
-**Linhas a Alterar ou Adicionar** <br>
-Adicione ou altere as flags para:
-```bash
-CONFIG_USB_SERIAL=y
-CONFIG_USB_SERIAL_FTDI_SIO=y
-CONFIG_USB_SERIAL_CP210X=y
-```
-<br>
 
-**b. Recompilação e Averiguação** <br>
-Faça inicialização do script, carregue as variáveis de ambiente e o dispositivo alvo e compile:
-```bash
-source build/envsetup.sh
-lunch lineage_sdk_phone_x86_64-bp2a-userdebug
-m
+## 🎯 Objetivo
+
+Por padrão, dispositivos Qualcomm (como o **Motorola Nio – sm8250**) incluem regras no `ueventd.qcom.rc` que atribuem permissões restritivas a dispositivos `ttyUSB`, normalmente associando-os ao usuário/grupo `bluetooth`.
+
+Exemplo de regra problemática:
+
+```text
+/dev/ttyUSB0 0660 bluetooth bluetooth
 ```
 
-Para verificar se as mudanças realizadas no arquivo `.config` foram aplicadas execute o seguinte comando após iniciada a emuladoção:
-```bash
-adb shell zcat /proc/config.gz | grep -E "CONFIG_USB_SERIAL|CONFIG_USB_SERIAL_FTDI_SIO|CONFIG_USB_SERIAL_CP210X"
-```
-- **O que esperar**:
-  - Se aparecer `=y`, o driver está embutido (sucesso).
-  - Se aparecer `=m`, ele é um módulo (precisa de insmod).
-  - Se não aparecer nada ou estiver comentado, o driver não foi incluído.
+Essa configuração é herdada de implementações voltadas para **debug de rádio ou Bluetooth**, mas acaba **capturando indevidamente a porta USB** que deveria ser utilizada por dispositivos externos como o ESP32.
 
-> **`Nota`**: 
+O objetivo desta etapa é:
+
+* Impedir que o subsistema Bluetooth capture a interface USB-Serial;
+* Garantir que o dispositivo seja criado com permissões `system:system`;
+* Permitir acesso direto pela HAL e por processos do sistema Android.
+
+## 🛠️ Arquivo Responsável (ueventd)
+
+O daemon **`ueventd`** é responsável por:
+
+* Criar dispositivos em `/dev` durante o boot;
+* Aplicar permissões (owner, group e mode);
+* Resolver conflitos entre diferentes subsistemas.
+
+No device tree Qualcomm, o arquivo relevante é:
+
+```text
+device/motorola/sm8250-common/rootdir/etc/ueventd.qcom.rc
+```
+
+Esse arquivo é empacotado na partição **/vendor** durante o build.
+
+> **Notas:** `Configuração de Permissões de Dispositivo (ueventd)`
 >
-> Se o comando `zcat /proc/config.gz` falhar por "arquivo não encontrado", significa que a opção CONFIG_IKCONFIG_PROC não está habilitada no seu kernel.
-<br>
+> O Android, por padrão, restringe o acesso aos arquivos em `/dev` apenas ao usuário root. Para que a nossa HAL (que roda com usuário de sistema ou restrito) acesse o USB, precisamos configurar o daemon de eventos (ueventd). Para isso, é necessário editar regras adicionais.
+>
+> Explicação das Permissões:
+> - `0660`: Permissão de Leitura e Escrita para o Dono e para o Grupo.
+> - `system`: Dono do arquivo.
+> - `system`: Grupo do arquivo. Isso permite que serviços do sistema (como nossa HAL) acessem o hardware sem precisar de root total.
 
-**c. Verificação se o driver está ativo** <br>
-Execute:
+## ✏️ Alterações Necessárias no ueventd.qcom.rc
+
+Abra o arquivo:
+
 ```bash
-adb shell dmesg | grep -i usb
-```
-Procure por linhas que mencionem o fabricante do chip (FTDI ou CP210x). <br>
-Exemplo de saída de sucesso: <br>
-`usb 1-1: FTDI USB Serial Device converter now attached to ttyUSB0` <br>
-ou <br>
-`cp210x 1-1:1.0: cp210x converter detected`
-
-Se essas linhas forem mostradas no terminal, o kernel reconheceu o hardware e o driver correto foi associado a ele.
-
-
-
-### 1.2. Cenário B: Produção no Motorola G100 (nio / ARM64)
-Para o hardware real, os drivers de microcontroladores costumam vir desativados por padrão pelos fabricantes (OEMs) precisando ser habilitado no código-fonte do Kernel da Motorola que o LineageOS gerencia.
-
-**Ação Prática: Modificação do arquivo defconfig**
-Esta etapa deve ser realizada após o comando `breakfast nio`, que baixa os fontes do kernel para a pasta `kernel/motorola/sm8250`.
-
-1. **Local do arquivo:** `kernel/motorola/sm8250/arch/arm64/configs/vendor/nio_defconfig`
-2. **Configuração manual:** Adicionar as seguintes linhas ao final do arquivo para garantir que os drivers sejam compilados como embutidos (**`=y`**):
-```bash
-# Suporte para Estação de Qualidade do Ar (ESP32)
-CONFIG_USB_SERIAL=y
-CONFIG_USB_SERIAL_CP210X=y
-CONFIG_USB_SERIAL_FTDI_SIO=y
-CONFIG_USB_SERIAL_CH341=y
-CONFIG_USB_ACM=y
+nano device/motorola/sm8250-common/rootdir/etc/ueventd.qcom.rc
 ```
 
-> **Por que usar `=y` em vez de `=m`?** <br>
-> No G100, ao usar =y (built-in), o driver faz parte do núcleo do kernel. Isso evita a necessidade de gerenciar o carregamento de módulos (insmod) manualmente via script de inicialização, tornando a comunicação com o ESP32 mais estável e automática.
+### 🔹 Alteração 1 – Neutralizar a Regra do Bluetooth
 
-### 1.3. Validação (Comum a ambos os cenários)
-Após realizar o Passthrough (no emulador) ou o Flash da imagem (no G100), a confirmação de sucesso é feita verificando a existência do "nó" de dispositivo:
+Localize a linha que associa a porta USB ao grupo `bluetooth` e **comente-a** ou altere o owner/group:
+
+```text
+# Regra padrão Qualcomm (deve ser comentada ou removida)
+# /dev/ttyUSB0 0660 bluetooth bluetooth
+```
+
+Essa regra é a principal responsável por bloquear o acesso do sistema à porta serial do ESP32.
+
+
+### 🔹 Alteração 2 – Adicionar Regras do Projeto
+
+Ao **final do arquivo**, adicione as regras abaixo:
+
+```text
+# --- Estação de Qualidade do Ar (ESP32) ---
+# Garante acesso para a HAL (system) e previne captura pelo bluetooth
+/dev/ttyUSB* 0660 system system
+/dev/ttyACM* 0660 system system
+```
+
+Essas regras garantem que **qualquer dispositivo USB-Serial** conectado seja atribuído corretamente ao usuário `system`.
+
+## 🚀 Aplicando as Mudanças
+
+Existem dois métodos para aplicar essas alterações: **via build (recomendado)** ou **hot-swap para desenvolvimento**.
+
+## 🧱 Método 1 – Build Oficial (Recomendado)
+
+Como o arquivo reside na partição `/vendor`, é necessário recompilar a imagem correspondente.
+
+### Compilar a vendor image
+
+```bash
+croot
+mka vendorimage
+```
+
+### Flash da imagem
+
+```bash
+fastboot flash vendor vendor.img
+fastboot reboot
+```
+
+Esse método garante que a alteração seja **persistente e compatível com builds de produção**.
+
+## ⚡ Método 2 – Hot-Swap (Desenvolvimento / Testes)
+
+> ⚠️ **Atenção**: Este método é indicado apenas para ambientes de desenvolvimento (`userdebug` ou `eng`).
+
+### Pré-requisitos
+
+* Dispositivo com LineageOS (userdebug ou eng);
+* Acesso ADB funcional;
+* Arquivo `ueventd.qcom.rc` previamente editado no host.
+
+### Passo a passo
+
+#### 1. Desabilitar verificação de integridade
+
+```bash
+adb root
+adb disable-verity
+adb disable-verification
+adb reboot
+```
+
+Aguarde o dispositivo reiniciar.
+
+#### 2. Remontar partições como leitura/escrita
+
+```bash
+adb root
+adb remount
+```
+
+Saída esperada:
+
+```text
+remount succeeded
+```
+
+#### 3. Enviar o arquivo modificado
+
+> ⚠️ Importante: No device tree o arquivo se chama `ueventd.qcom.rc`, mas **no dispositivo ele deve substituir `/vendor/ueventd.rc`**.
+
+```bash
+adb push device/motorola/sm8250-common/rootdir/etc/ueventd.qcom.rc /vendor/ueventd.rc
+```
+
+#### 4. Reiniciar o sistema
+
+```bash
+adb reboot
+```
+
+O daemon `init` carrega esse arquivo **apenas durante o boot**.
+
+## 🔍 Verificação e Diagnóstico
+
+### A. Detecção do ESP32 pelo Kernel
+
+Conecte o ESP32 via USB:
+
+```bash
+adb shell dmesg | grep -iE "cp210|ch34|ftdi"
+```
+
+Saída esperada:
+
+```text
+usb 1-1: cp210x converter now attached to ttyUSB0
+```
+
+### B. Verificação de Permissões
+
 ```bash
 adb shell ls -l /dev/ttyUSB*
-# OU
-adb shell ls -l /dev/ttyACM*
 ```
-**Resultado esperado**: `crw-rw---- 1 root dialout 188, 0 /dev/ttyUSB0`
 
------------
+✅ **Sucesso**:
 
-2. Configuração de Permissões de Dispositivo (ueventd)
+```text
+crw-rw---- 1 system system ... /dev/ttyUSB0
+```
 
+❌ **Falha (regra antiga ativa)**:
 
-O Android, por padrão, restringe o acesso aos arquivos em /dev apenas ao usuário root. Para que a nossa HAL (que roda com usuário de sistema ou restrito) acesse o USB, precisamos configurar o daemon de eventos (ueventd).
-2.1. Arquivo Modificado
+```text
+crw-rw---- 1 bluetooth bluetooth ... /dev/ttyUSB0
+```
 
-    Local: device/generic/goldfish/ueventd.ranchu.rc (Emulador) ou device/motorola/g100/ueventd.rc (Hardware Real).
+### C. Confirmação da Regra no Dispositivo
 
-2.2. Regras Adicionadas
+```bash
+adb shell grep "ESP32" /vendor/ueventd.rc
+```
 
-Adicionamos regras abrangentes para cobrir qualquer variante de comunicação do ESP32:
+Isso confirma que o arquivo correto foi carregado.
 
-    Explicação das Permissões:
+---
 
-        0660: Permissão de Leitura e Escrita para o Dono e para o Grupo.
+## ✅ Resultado Final
 
-        system: Dono do arquivo.
+Com o Kernel configurado **e** o `ueventd` ajustado:
 
-        system: Grupo do arquivo. Isso permite que serviços do sistema (como nossa HAL) acessem o hardware sem precisar de root total.
+* O ESP32 é corretamente enumerado pelo Kernel;
+* A interface `/dev/ttyUSB*` ou `/dev/ttyACM*` é criada com permissões adequadas;
+* A HAL consegue acessar a porta sem elevação de privilégios;
+* O conflito com o subsistema Bluetooth é eliminado.
 
-3. Políticas de Segurança (SELinux)
-
-O Android utiliza o SELinux (Security-Enhanced Linux) para controle de acesso obrigatório. Mesmo com as permissões de arquivo (ueventd) corretas, o SELinux bloqueará a HAL se não houver uma política explícita permitindo o acesso.
-3.1. Definição do Domínio da HAL (hal_airquality.te)
-
-Criamos um arquivo de política .te (Type Enforcement) para "batizar" nossa HAL e dar superpoderes controlados a ela.
-
-Arquivo: device/generic/goldfish/sepolicy/common/hal_airquality.te
-3.2. Mapeamento de Contexto (file_contexts)
-
-Precisamos dizer ao Android que o executável da nossa HAL (o arquivo binário) pertence ao domínio que criamos acima.
-
-Arquivo: device/generic/goldfish/sepolicy/common/file_contexts
-4. Estratégia de Implementação (Resumo)
-
-Para garantir robustez e portabilidade do projeto Air Quality Station, adotamos a seguinte arquitetura de drivers:
-
-    Abordagem Híbrida: O sistema foi configurado para suportar tanto a leitura via driver de Kernel (/dev/ttyUSB0) quanto via API de Usuário (/dev/bus/usb/).
-
-    User Space Driver (Recomendado): Optamos por focar o desenvolvimento da HAL utilizando a libusb / Android USB Host API.
-
-        Por que? Isso remove a dependência de drivers específicos compilados no Kernel. Se trocarmos o FTDI por um CH340, não precisaremos recompilar o Kernel do Android, apenas ajustar o VendorID/ProductID na HAL.
-
-    Segurança: Configuramos o ueventd e o SELinux para conceder acesso apenas ao usuário system, evitando que aplicativos maliciosos de terceiros (user apps) acessem os sensores diretamente sem passar pela nossa HAL.
+Essa etapa conclui a **integração de baixo nível (Kernel + Vendor)**, preparando o ambiente para a implementação da **HAL Serial e das políticas SELinux associadas**.
