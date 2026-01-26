@@ -302,15 +302,6 @@ device/motorola/sm8250-common/rootdir/etc/ueventd.qcom.rc
 
 Esse arquivo é empacotado na partição **/vendor** durante o build.
 
-> **Notas:** `Configuração de Permissões de Dispositivo (ueventd)`
->
-> O Android, por padrão, restringe o acesso aos arquivos em `/dev` apenas ao usuário root. Para que a nossa HAL (que roda com usuário de sistema ou restrito) acesse o USB, precisamos configurar o daemon de eventos (ueventd). Para isso, é necessário editar regras adicionais.
->
-> Explicação das Permissões:
-> - `0660`: Permissão de Leitura e Escrita para o Dono e para o Grupo.
-> - `system`: Dono do arquivo.
-> - `system`: Grupo do arquivo. Isso permite que serviços do sistema (como nossa HAL) acessem o hardware sem precisar de root total.
-
 ## ✏️ Alterações Necessárias no ueventd.qcom.rc
 
 Abra o arquivo:
@@ -343,6 +334,15 @@ Ao **final do arquivo**, adicione as regras abaixo:
 ```
 
 Essas regras garantem que **qualquer dispositivo USB-Serial** conectado seja atribuído corretamente ao usuário `system`.
+
+> **Notas:** `Configuração de Permissões de Dispositivo (ueventd)`
+>
+> O Android, por padrão, restringe o acesso aos arquivos em `/dev` apenas ao usuário root. Para que a nossa HAL (que roda com usuário de sistema ou restrito) acesse o USB, precisamos configurar o daemon de eventos (ueventd). Para isso, é necessário editar regras adicionais.
+>
+> Explicação das Permissões:
+> - `0660`: Permissão de Leitura e Escrita para o Dono e para o Grupo.
+> - `system`: Dono do arquivo.
+> - `system`: Grupo do arquivo. Isso permite que serviços do sistema (como nossa HAL) acessem o hardware sem precisar de root total.
 
 ## 🚀 Aplicando as Mudanças
 
@@ -461,8 +461,6 @@ adb shell grep "ESP32" /vendor/ueventd.rc
 ```
 
 Isso confirma que o arquivo correto foi carregado.
-
----
 
 ## ✅ Resultado Final
 
