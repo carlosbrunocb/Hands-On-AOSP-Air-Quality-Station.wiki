@@ -69,6 +69,198 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 > - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
 > - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo.
 
+## 📂 Localização do Arquivo de Configuração
+
+No caso do dispositivo **Motorola Nio (sm8250)**, a configuração adicional do Kernel é realizada por meio de um arquivo de *ext_config*, que permite estender a configuração base do SoC (kona) sem modificá-la diretamente.
+
+Caminho esperado do arquivo:
+
+```text
+kernel/motorola/sm8250/arch/arm64/configs/vendor/ext_config/nio-default.config
+```
+
+> Notas: <br>
+> Caso o arquivo não esteja nessa pasta pode-se fazer um busca dentro da pasta lineage [AOSP] com comando:
+> `find . -name "nio*.config"` ou `find . -name "*.config"` <br>
+> Este comando irá retorna a localização dos possíveis arquivos de configuração para habilitar os drivers que irão para o kernel.
+
+Abra (ou crie) o arquivo:
+
+```bash
+nano kernel/motorola/sm8250/arch/arm64/configs/vendor/ext_config/nio-default.config
+```
+
+> **Nota**
+> Caso o arquivo não exista, ele será criado automaticamente. Isso é aceitável, pois o `BoardConfig.mk` do dispositivo já referencia esse arquivo durante o processo de build do Kernel. Esse arquivo se encontra no diretório: `device/motorola/nio/`. E, segundo o seu contéudo conseguimos verificar qual o arquivo alvo de configuração do kernel, como ilustrado abaixo:
+> ```bash
+> # Kernel
+> TARGET_KERNEL_CONFIG += vendor/ext_config/nio-default.config
+> BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += nova_0flash_mmi.ko
+> BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
+> ```
+
+
+## 🧩 Adição dos Drivers USB-Serial
+
+Adicione as seguintes flags de configuração no arquivo `nio-default.config`.
+Essas opções instruem o sistema de build a **mesclar essas definições com a configuração base do Kernel** durante a compilação.
+
+```makefile
+# --- Drivers USB Serial para Estação de Qualidade do Ar (ESP32) ---
+
+# Habilita o subsistema USB Serial
+CONFIG_USB_SERIAL=y
+
+# Driver genérico (fallback)
+CONFIG_USB_SERIAL_GENERIC=y
+
+# Silicon Labs CP210x (ESP32 DevKit, NodeMCU)
+CONFIG_USB_SERIAL_CP210X=y
+
+# CH340 / CH341 (placas genéricas e clones chineses)
+CONFIG_USB_SERIAL_CH341=y
+
+# FTDI (adaptadores industriais)
+CONFIG_USB_SERIAL_FTDI_SIO=y
+
+# USB CDC ACM (ESP32-S2 / ESP32-S3 / ESP32-C3 com USB nativo)
+CONFIG_USB_ACM=y
+```
+
+### 🔧 Compilação Embutida (Built-in)
+
+Todos os drivers foram configurados como **embutidos no Kernel (`=y`)**, em vez de módulos (`=m`).
+
+Essa abordagem elimina a necessidade de:
+
+* Gerenciar carregamento manual de módulos (`insmod`);
+* Manter dependência da estrutura `/lib/modules` no Android.
+
+Além disso, garante que os drivers estejam disponíveis **desde o boot**, aumentando a estabilidade e a previsibilidade do sistema.
+
+> **Dica**
+> Certifique-se de que não existam entradas conflitantes no arquivo, como:
+> `# CONFIG_USB_SERIAL_CH341 is not set`
+
+
+## 🔁 Recompilação do Kernel
+
+Após alterar a configuração do Kernel, é necessário recompilar a imagem de boot para que as novas opções sejam aplicadas.
+
+```bash
+# Volte para a raiz do projeto
+croot
+
+# Recompile apenas a boot image (mais rápido que compilar a ROM inteira)
+mka bootimage
+```
+
+> Em caso de erro relacionado a resíduos de builds anteriores do Kernel, pode ser necessário limpar o ambiente:
+>
+> ```bash
+> cd kernel/motorola/sm8250
+> make mrproper
+> cd ../../..
+> ```
+
+## 📦 Localização da Nova boot.img
+
+Após a compilação, a nova imagem de boot estará disponível em:
+
+```bash
+cd out/target/product/nio/
+ls -lh boot.img
+```
+
+## 🔓 Flash da Nova Imagem de Boot
+
+### Reiniciar em modo bootloader
+
+Com o dispositivo conectado via ADB:
+
+```bash
+adb reboot bootloader
+```
+
+Caso o sistema não inicialize ou o ADB não esteja disponível:
+
+* Desligue o aparelho
+* Pressione **Volume – + Power** até entrar no modo Fastboot
+
+### Verificar conexão Fastboot
+
+```bash
+fastboot devices
+```
+
+Saída esperada:
+
+```text
+0075632217	fastboot
+```
+
+### Flash da imagem de boot
+
+```bash
+fastboot flash boot boot.img
+```
+
+### Reiniciar o sistema
+
+```bash
+fastboot reboot
+```
+
+## 🔍 Verificação em Runtime (Kernel)
+
+Após o boot completo do sistema, verifique se os drivers foram registrados corretamente:
+
+```bash
+adb shell dmesg | grep -iE "cp210|ch34|ftdi|usbserial|cdc"
+```
+
+### Saída esperada (exemplo)
+
+```text
+usbcore: registered new interface driver usbserial_generic
+usbcore: registered new interface driver ch341
+usbcore: registered new interface driver cp210x
+usbcore: registered new interface driver ftdi_sio
+usbcore: registered new interface driver cdc_acm
+```
+
+## 🔌 Validação com ESP32 Conectado
+
+Com o ESP32 conectado à porta USB:
+
+```bash
+adb shell dmesg | grep cp210x
+adb shell ls -l /dev/ttyUSB*
+```
+
+### Saída esperada (exemplo)
+
+```text
+cp210x 1-1:1.0: cp210x converter detected
+usb 1-1: cp210x converter now attached to ttyUSB0
+crw-rw---- 1 bluetooth bluetooth 188, 0 /dev/ttyUSB0
+```
+
+## ✅ Resultado
+
+Com essa configuração:
+
+* O Kernel reconhece automaticamente o ESP32 ao conectar via USB;
+* A interface serial é criada no espaço de usuário (`/dev`);
+* A comunicação pode ser realizada diretamente pela HAL ou por aplicações;
+* O sistema permanece compatível com o modelo de segurança do Android.
+
+Essa base prepara o ambiente para as próximas etapas:
+
+* Configuração de permissões;
+* Ajustes de políticas SELinux;
+* Implementação da HAL de comunicação serial.
+
 
 #### 1.1.1. Integração de Drivers USB-Serial no Kernel
 Processo de integração nativa de drivers USB-Serial no Kernel do Android (LineageOS 23/Android 16), permitindo a comunicação direta com dispositivos como o ESP32 via emulador.
