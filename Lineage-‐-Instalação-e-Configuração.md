@@ -36,11 +36,11 @@ Para iniciar o repositório, digite:
 ```sh
 cd ~/android/lineage
 
-repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-23.0
+repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
 ```
-Este comando irá baixar todos os arquivos do diretório repo, a tag --depth=1 indica que vamos usar apenas a último commit de cada repositório Git. Para este caso, iremos utilizar a versão 23.0 do Lineage. Para realizar o download do repositório, escreva:
+Este comando irá baixar todos os arquivos do diretório repo, a tag --depth=1 indica que vamos usar apenas a último commit de cada repositório Git. Para este caso, iremos utilizar a versão 21.0 do Lineage. Para realizar o download do repositório, escreva:
 ```sh
-repo sync
+repo sync -c -j$(nproc) 
 ```
 Nesta etapa, será baixado o AOSP inteiro, o que leva um bom tempo. Siga os próximos passos apenas depois de terminar o download.
 
@@ -52,21 +52,41 @@ source build/envsetup.sh
 
 breakfast nio
 ```
-O comando source é utilizado para que possamos utilizar alguns comandos específicos do Androd como, m, lunch, breakfast, etc. Caso queira verificar a lista de comandos disponíveis no envsetup.sh basta realizar a sua leitura digitando cat envsetup.sh.
+O comando source é utilizado para que possamos utilizar alguns comandos específicos do Androd como, mka bacon, brunch, breakfast, etc. Caso queira verificar a lista de comandos disponíveis no envsetup.sh basta realizar a sua leitura digitando cat vendor/lineage/build/envsetup.sh.
 
 Já o comando breakfast, é utilizado para selecionar o dispositivo nio(G100). 
 
 Você vai perceber que o terminal irá informar uma mensagem de erro, mas isso já é esperado. Contudo, podemos ver com os comandos 'ls device' e 'ls kernel' que agora temos, respectivamente, os arquivos que definem o hardware do nosso celular e o kernel modificado.
 
-Com o smartphone conectado na via USB, vamos inserir os seguintes comandos:
-```sh
-adb root
+O breakfast por se só não consegue baixar os drivers do smartphone( neste caso g100), ele apenas cria os diretórios onde ficam armazenas
+essas informações. Os drivers em questão são proprietários, ou seja, não são hospedados pela Lineage. 
+Para resolver-mos essa pedência, vamos utilizar os repositórios do "TheMuppets", que contém todos os arquivos proprietários de centenas de celulares, junto com do sistema de Local Manifest do comando repo.
 
-cd ~/android/lineage/device/motorola/nio/
-./extract-files.py
+
+O arquivo deverá ser criado em:
+
+```sh
+~/android/lineage/.repo/local_manifests/nio_vendor.xml
 ```
-O primeiro comando é essencial, lembre-se de sempre inserir "adb root" antes do "adb shell" para ter privilégio root no terminal do Android.
-O script "extract-files.py" vai extrair todos os arquivos proprietários definidos no arquivo proprietary-files.txt. É necessário que o nosso dispositivo esteja com o root habilitado pois o script que estamos usando copia arquivos protegidos do sistema que não seria possível acessar sem o root.
+
+Estrutura do Arquivo (Exemplo para Moto G100)
+
+Este manifesto instrui o sincronizador a buscar os drivers específicos do modelo (nio) e os drivers comuns da plataforma Snapdragon 870 (sm8250-common).
+
+```sh
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="muppets" fetch="https://github.com/TheMuppets" />
+
+  <project name="proprietary_vendor_motorola_nio" path="vendor/motorola/nio" remote="muppets" revision="lineage-21" />
+  <project name="proprietary_vendor_motorola_sm8250-common" path="vendor/motorola/sm8250-common" remote="muppets" revision="lineage-21" />
+</manifest>
+
+após a criação do arquivo, precisamos sincronizar o repositório novamente, para isso execute o seguinte comando:
+
+```sh
+repo sync -c -j$(nproc)   
+```
 
 Depois deste passo, podemos executar o comando breakafast, desta nenhuma mensagem de erro será exibida:
 ```sh
@@ -81,12 +101,13 @@ cd ~/android/lineage
 
 cd kernel/motorola/sm8250
 ```
-Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-23.1). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'mka kernel':
+Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-21.0). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'mka kernel':
 ```sh
 croot
-mka kernel
+brunch nio
 ```
 
+O comando brunch será usado para compilar-mos o kernel do disposivo nio.
 Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o módulo ... no nosso LineageOS.
 
 # Instalação no Smartphone
