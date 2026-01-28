@@ -139,13 +139,24 @@ cd ~/android/lineage
 
 cd kernel/motorola/sm8250
 ```
-Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-21-MMI-T1RAS33.55-15-10-6). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'brunch':
+Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-21-MMI-T1RAS33.55-15-10-6). Para compilar o completo kernel basta voltar a raiz do LineageOS e executar o comando 'brunch':
 ```sh
 croot
 brunch nio
 ```
 
-O comando brunch será usado para compilar-mos o kernel do disposivo nio.
+O comando brunch será usado para compilar-mos o kernel completo do disposivo nio. Porém isso leva um bom tempo e ocupa bastante espaço no disco, para que você possa apena compilar as imagens usadas pelo do dispositivo, digite os seguintes comandos:
+
+```sh
+mka bootimage
+```
+```sh
+mka dtboimage
+```
+```sh
+mka vendorbootimage
+```
+
 Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o LineageOS no nosso smartphone motorola.
 
 Caso tenha alguma dúvida sobre o porque utilizar os comandos, cujas tags parecem não fazer muito sentido, sinta-se livre para verificar a sessão [[Home]] para explicação mais detalhada dos comandos.
