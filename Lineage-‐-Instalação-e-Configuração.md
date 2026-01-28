@@ -167,19 +167,58 @@ A saída deste comando deve retornar a versão atual do ADB, local de instalaç�
 Antes de fazer qualquer alteração no código-fonte, precisamos aprender a usar as ferramentas do Android para gravar uma imagem no celular. Esse é um passo importante pois você vai repetir o processo de gravação a cada vez que você compilar o Android.
 Vamos começar gravando a imagem oficial do LineageOS para o Moto G100. Considerando que o celular está com a imagem padrão de fábrica, precisamos alterar algumas partições para usar o LineageOS corretamente. O primeiro passo é instalar as partições de boot e gravar a imagem de RECOVERY. Nesse ambiente, vamos ter algumas opções extras, como formatar o celular e principalmente de gravar uma imagem completa.
 
-Primeiramente precisamos baixar os arquivos necessários do site oficial do LineageOS, para isso vamos criar o seguinte repositório para armazenar os arquivos:
+Primeiramente precisamos criar os diretórios onde estaram as imagens para que possamos carregá-las para dentro do dispositivo, para isso vamos criar o seguinte repositório para armazenar os arquivos:
+
 ```sh
 mkdir -p ~/android/flash/full
 
 cd ~/android/flash/full
 ```
 
-Em seguida entre no link https://mirror.math.princeton.edu/pub/lineageos/full/nio/. Nesta página, tem-se os arquivos compilados da última versão do LineageOS para o Android 14 do nosso aparelho. Baixe as versões mais novas dos seguintes arquivos:
+Em seguida entre precisamos dos arquivos contidos no seguinte caminho. 
+
+```sh
+~/android/lineage/out/target/product/nio
+```
+
+Nesta página,após ter executado o comando brunch nio ou ter executado os comandos mka, tem-se os arquivos compilados na sessão de "instalação no desktop" do LineageOS 21. Copie os seguintes arquivos para o caminho acima:  
 
 - `dtbo.img`
 - `vendor_boot.img`
 - `lineage-23.0-20260112-nightly-nio-signed.zip`
 - `boot.img`
+
+Para isso execute:
+
+```sh
+cd ~/android/flash/full
+cp -i \
+~/android/lineage/out/target/product/nio/boot.img \
+~/android/lineage/out/target/product/nio/vendor_boot.img \
+~/android/lineage/out/target/product/nio/dtbo.img \
+~/android/lineage/out/target/product/nio/lineage-21.0-20260128-UNOFFICIAL-nio.zip \
+.
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Baixe também o arquivo copy-partitions.zip deste endereço: https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip. Não se esqueça de salvar esses arquivos no diretório ~/android/flash/full.
 
