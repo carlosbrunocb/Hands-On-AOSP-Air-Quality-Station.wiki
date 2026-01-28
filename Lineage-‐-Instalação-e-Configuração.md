@@ -199,8 +199,9 @@ cp -i \
 ~/android/lineage/out/target/product/nio/lineage-21.0-20260128-UNOFFICIAL-nio.zip \
 .
 ```
+A tag -i serve para verificar a existência desses arquivos, caso já estejam na pasta, pergunta se deve ser feito a substituição ou não deles.
 
-
+Após realizar a copía dos arquivos, conecte o smartphone via USB, apartir deste ponto, dependendo da sua distribuição Linux, é preciso configurar as portas usb para que o sistema identifique corretamente o smartphone. Para isso siga o passo a passo na sessão de [[Notas Técnicas, Conceitos e Comandos]]
 
 
 
