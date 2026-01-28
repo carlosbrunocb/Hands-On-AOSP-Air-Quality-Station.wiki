@@ -201,20 +201,67 @@ cp -i \
 ```
 A tag -i serve para verificar a existência desses arquivos, caso já estejam na pasta, pergunta se deve ser feito a substituição ou não deles.
 
+CUIDADO! Aparelhos saídos da fábricas possuem normalmente apenas um dos slot carregados com os arquivos de boot, ou seja, se imagem que for carregada estiver com algum problema que não permita acessar o RECOVERY MODE, o celular está condenado! o que chamamos de "hardbricked device" algo como, dispositivo muito quebrado, pois várias de suas funções foram perdidas ou sobrescritas impossibilitando o seu funcionamento.
+
+Para evitar este problema basta que o segundo slot esteja preenchindo com alguma partição já compilada, para isso utilize basta clicar [aqui](https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip) para baixar arquivo que copia a sua ROM atual para este segundo slot. Em caso de problemas com o primeiro slot que foi alterado, o próprio sistema verifica e inicia o conteúdo do segundo slot.
+Salve o arquivo no mesmo diretório que estão os arquivos de boot.
+
+
 Após realizar a copía dos arquivos, conecte o smartphone via USB, apartir deste ponto, dependendo da sua distribuição Linux, é preciso configurar as portas usb para que o sistema identifique corretamente o smartphone. Para isso siga o passo a passo na sessão de [[Notas Técnicas, Conceitos e Comandos]]
 
+Com todas as configurações e permissões habilitadas, deve-mos realizar o carregamento da imagem para dispositivo, certifique-se que o dispositivo tenha esteja com as seguintes configurações desbloqueadas, bastando para entrar no menu de configurações e seguir o seguinte caminho:
 
+```sh 
+→ System 
+→ Developer Options 
+→ clique em USB debbuging, Rooted debugging e Wireless debugging.
 
+```
 
+Agora com essas opções habilitas, conecte o smartphone na USB, e digite no terminal o seguinte comando:
 
+```sh 
 
+cd ~/android/flash/full
 
+fastboot devices
+```
+O comando acima deverá retornar algo como:
 
+```sh 
 
+0075632217	fastboot
+```
 
+Agora sim temos certeza que as configurações realizadas estão corretas, agora vamos realizar o carregamento da imagem para o dispostivo, para isso, digite o seguinte comando:
 
+```sh
+adb reboot bootloader
+```
 
+O dispositivo irá ser reiniciado e será carregado a tela de boot, após isso, você irá ver que a interface parece de um terminal do Linux, agora podemos digitar os seguintes comandos:
 
+```sh
+
+fastboot flash dtbo dtbo.img
+fastboot flash vendor_boot vendor_boot.img
+fastboot flash boot boot.img
+```
+
+Os comandos acima servem para carregar,respecitivamente, as novas instruções de hardware para o kernel gerenciar os sensores, câmeras dentre outros componentes em nível lógico( 0 e 1), a nova instrução para auxiliar o bootloader a carregar as funções básicas para a incialização do Recovery mode e por um novo kernel completo. 
+
+Com isso feito, agora vamos precisar realizar no RECOVERY MODE, para entrar nele faça o seguinte:
+
+```sh
+
+ segure os botões DIMINUIR_VOLUME e BOTAO_ENERGIA sem parar até aparecer um menu do lineage após o aparelho desligar.
+```
+
+Agora realize as seguintes alterações
+
+```sh
+Toque na opção Factory reset → Format data/factory reset → Format data. Em seguida, retorne para o Menu Principal.
+```
 
 
 
