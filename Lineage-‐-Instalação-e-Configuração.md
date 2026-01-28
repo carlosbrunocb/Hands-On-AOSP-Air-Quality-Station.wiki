@@ -53,7 +53,7 @@ Para saber se a extensão foi corretamente baixada e instalada, execute:
 git lfs version
 ```
 
-Agora vamoss realizar a configuração dos diretórios do Lineage!
+Agora vamos realizar a configuração dos diretórios do Lineage!
 
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
