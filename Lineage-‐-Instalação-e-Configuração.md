@@ -22,9 +22,18 @@ Principais características técnicas:
 
 # Instalação no Desktop
 
-Agora vamos baixar o código fonte do Lineage OS 23.0 para o nosso Moto G100 e para isso precisamos seguir praticamente o mesmo caminho para obter o código-fonte do AOSP original com apenas algumas alterações.
+Agora vamos baixar o código fonte do Lineage OS 21.0 para o nosso Moto G100 e para isso precisamos seguir praticamente o mesmo caminho para obter o código-fonte do AOSP original com apenas algumas alterações.
 
 Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
+
+Antes de iniciar os procedimentos, devemos ter instalado:
+
+```sh 
+sudo apt update
+sudo apt install git
+sudo apt install wget python3 python-is-python3
+```
+Devemos também configurar o 
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 ```sh 
