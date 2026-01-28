@@ -53,21 +53,26 @@ Para saber se a extensão foi corretamente baixada e instalada, execute:
 git lfs version
 ```
 
-Agora vamos realizar a configuração dos diretórios do Lineage!
+Agora vamos realizar a configuração dos diretórios para o downdload do repositório do Lineage!
 
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 ```sh 
-mkdir -p ~/bin
-
-mkdir -p ~/android/lineage
+cd ~                                                          # Volta pra o diretório padrão
+mkdir bin; cd bin                                             # Cria e entra no diretório de binários (executáveis)
+wget https://storage.googleapis.com/git-repo-downloads/repo   # Faz download do repo
+chmod 755 repo                                                # Configura a permissão para execução do repo
+export PATH=$PATH:~/bin/                                      # Adiciona o diretório ~/bin/ no PATH
+echo "export PATH=$PATH:~/bin/" >> ~/.bashrc                  # Executado quando um terminal novo é aberto 
 ```
+
 Para iniciar o repositório, digite:
 ```sh
 cd ~/android/lineage
 
 repo init --depth=1 -u https://github.com/LineageOS/android.git -b lineage-21.0 --git-lfs
 ```
+
 Este comando irá baixar todos os arquivos do diretório repo, a tag --depth=1 indica que vamos usar apenas a último commit de cada repositório Git. Para este caso, iremos utilizar a versão 21.0 do Lineage. Para realizar o download do repositório, escreva:
 ```sh
 repo sync -c -j$(nproc) 
