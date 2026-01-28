@@ -148,7 +148,7 @@ brunch nio
 O comando brunch será usado para compilar-mos o kernel do disposivo nio.
 Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o LineageOS no nosso smartphone motorola.
 
-Caso tenha alguma dúvida sobre o porque utilizar os comandos, cujas tags parecem não fazer muito sentido, sinta-se livre para verificar a sessão Home para explicação mais detalhada dos comandos.
+Caso tenha alguma dúvida sobre o porque utilizar os comandos, cujas tags parecem não fazer muito sentido, sinta-se livre para verificar a sessão [[Home]] para explicação mais detalhada dos comandos.
 
 # Instalação no Smartphone
 
