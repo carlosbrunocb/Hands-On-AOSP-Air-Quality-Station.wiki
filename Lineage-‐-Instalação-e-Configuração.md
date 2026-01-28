@@ -58,7 +58,7 @@ Agora vamos realizar a configuração dos diretórios para o downdload do reposi
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 ```sh 
-cd ~                                                          # Volta pra o diretório padrão
+cd ~                                                          # Volta para o diretório padrão
 mkdir bin; cd bin                                             # Cria e entra no diretório de binários (executáveis)
 wget https://storage.googleapis.com/git-repo-downloads/repo   # Faz download do repo
 chmod 755 repo                                                # Configura a permissão para execução do repo
