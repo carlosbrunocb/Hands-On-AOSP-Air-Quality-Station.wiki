@@ -118,6 +118,7 @@ Este manifesto instrui o sincronizador a buscar os drivers específicos do model
   <project name="proprietary_vendor_motorola_nio" path="vendor/motorola/nio" remote="muppets" revision="lineage-21" />
   <project name="proprietary_vendor_motorola_sm8250-common" path="vendor/motorola/sm8250-common" remote="muppets" revision="lineage-21" />
 </manifest>
+```
 
 após a criação do arquivo, precisamos sincronizar o repositório novamente, para isso execute o seguinte comando:
 
