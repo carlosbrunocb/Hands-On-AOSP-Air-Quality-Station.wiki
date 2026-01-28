@@ -27,7 +27,9 @@ Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP
 >     CONFIG_USB_ACM: Suporte a USB Nativo (ESP32-S2/S3).
 
 # 🔌 Habilitando Comunicação Serial USB (ESP32/Arduino)
+
 ## 🛠️ Etapa 1: Habilitar Drivers no Kernel (Kernel Config)
+
 **Objetivo**: Garantir que, quando o ESP32 estiver conectado, o Kernel reconheça o hardware e crie automaticamente o arquivo de dispositivo (ex: `/dev/ttyUSB0` ou `/dev/ttyACM0`).
 
 >**`Notas`**:
@@ -39,7 +41,7 @@ Utilizado por microcontroladores com suporte nativo a USB, como o ESP32-S2 e ESP
 
 > **`Notas`**: 
 >
-> O Kernel Android precisa desses drivers para converter os sinais do barramento USB em uma interface de terminal serial (`/dev/ttyUSBx`). Sem essa configuração, o sistema operacional é incapaz de criar o canal de comunicação necessário para que as camadas superiores (HAL e Apps) interajam com o ESP32.
+> O Kernel do Android precisa desses drivers para converter os sinais do barramento USB em uma interface de terminal serial (`/dev/ttyUSBx`). Sem essa configuração, o sistema operacional é incapaz de criar o canal de comunicação necessário para que as camadas superiores (HAL e Apps) interajam com o ESP32.
 
 1. Inicie seu emulador AOSP.
 2. Abra o terminal no seu PC e rode:
@@ -65,13 +67,13 @@ adb shell zcat /proc/config.gz | grep "CONFIG_USB_SERIAL"
 > Nessa etapa estamos verificando se a configuração do Kernel está com o suporte de comunicação (módulos de controle) ativado para ESP32. Isso é realizado extraindo informações do arquivo config.gz do dispositivo em execução para confirmar o suporte.
 >
 > Análise dos Drivers:
-> - **CONFIG_USB_SERIAL_FTDI_SIO=m**: Presente. Indica suporte ao chip FTDI (nosso hardware atual). O =m significa que é um módulo carregável.
+> - **CONFIG_USB_SERIAL_FTDI_SIO=m**: Presente. Indica suporte ao chip FTDI (nosso hardware atual). O **`=m`** significa que é um módulo carregável.
 > - **CONFIG_USB_ACM=m**: Verificado. Necessário para dispositivos que emulam terminais padrão (CDC).
 > - **CONFIG_USB_SERIAL_CP210X** is not set: Ausente/Inativo.
 
 ## 📂 Localização do Arquivo de Configuração
 
-No caso do dispositivo **Motorola Nio (sm8250)**, a configuração adicional do Kernel é realizada por meio de um arquivo de *ext_config*, que permite estender a configuração base do SoC (kona) sem modificá-la diretamente.
+No caso do dispositivo **Motorola Nio (sm8250)**, a configuração adicional do Kernel é realizada por meio de um arquivo de *ext_config*, que permite **estender a configuração base do SoC (kona) sem modificá-la diretamente**.
 
 Caminho esperado do arquivo:
 
@@ -80,7 +82,7 @@ kernel/motorola/sm8250/arch/arm64/configs/vendor/ext_config/nio-default.config
 ```
 
 > Notas: <br>
-> Caso o arquivo não esteja nessa pasta pode-se fazer um busca dentro da pasta lineage [AOSP] com comando:
+> Caso o arquivo não esteja nessa pasta pode-se fazer uma busca dentro da pasta lineage [AOSP] com comando:
 > `find . -name "nio*.config"` ou `find . -name "*.config"` <br>
 > Este comando irá retorna a localização dos possíveis arquivos de configuração para habilitar os drivers que irão para o kernel.
 
@@ -91,7 +93,7 @@ nano kernel/motorola/sm8250/arch/arm64/configs/vendor/ext_config/nio-default.con
 ```
 
 > **Nota**
-> Caso o arquivo não exista, ele será criado automaticamente. Isso é aceitável, pois o `BoardConfig.mk` do dispositivo já referencia esse arquivo durante o processo de build do Kernel. Esse arquivo se encontra no diretório: `device/motorola/nio/`. E, segundo o seu contéudo conseguimos verificar qual o arquivo alvo de configuração do kernel, como ilustrado abaixo:
+> Caso o arquivo não exista, ele será criado automaticamente. Isso é aceitável, pois o `BoardConfig.mk` do dispositivo já referencia esse arquivo durante o processo de build do Kernel. Esse arquivo se encontra no diretório: `device/motorola/nio/`. E, segundo o seu contéudo, pode-se verificar qual o arquivo alvo de configuração do kernel, como ilustrado abaixo:
 > ```bash
 > # Kernel
 > TARGET_KERNEL_CONFIG += vendor/ext_config/nio-default.config
@@ -472,3 +474,408 @@ Com o Kernel configurado **e** o `ueventd` ajustado:
 * O conflito com o subsistema Bluetooth é eliminado.
 
 Essa etapa conclui a **integração de baixo nível (Kernel + Vendor)**, preparando o ambiente para a implementação da **HAL Serial e das políticas SELinux associadas**.
+
+# 🔐 Políticas SELinux Associadas
+
+Esta etapa descreve a realização da **integração das políticas SELinux** necessárias para permitir que a **HAL de Sensores** do Android acesse fisicamente a porta serial USB (`/dev/ttyUSB*` ou `/dev/ttyACM*`), onde o ESP32 está conectado.
+
+No Android, o SELinux opera em modo **Enforcing**. Isso significa que **permissões de arquivo (chmod / ueventd)** não são suficientes por si só: se não existir uma regra explícita de permissão, o Kernel bloqueará o acesso, mesmo para processos do sistema.
+
+Esta seção complementa as etapas de **Kernel** e **ueventd**, concluindo a integração de baixo nível necessária para a comunicação **`ESP32 ↔ Android`**.
+
+## 🎯 Objetivo
+
+Permitir que a HAL responsável pela leitura dos dados do ESP32:
+
+* Acesse dispositivos USB-Serial rotulados pelo sistema;
+* Leia e escreva dados na porta serial;
+* Execute operações de controle da interface (ioctl);
+  * Sem violar o modelo de segurança do Android.
+
+
+## 🛠️ Configuração do Sistema de Build (BoardConfig.mk)
+
+Para que o Android inclua nossas políticas SELinux personalizadas durante a compilação, é necessário registrar o diretório onde elas estão localizadas.
+
+Edite o arquivo:
+
+```text
+device/motorola/nio/BoardConfig.mk
+```
+
+Adicione (caso ainda não exista):
+
+```makefile
+BOARD_VENDOR_SEPOLICY_DIRS += device/motorola/nio/sepolicy/vendor
+```
+
+ou, de forma equivalente:
+
+```makefile
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+```
+
+### 📌 Explicação
+
+Essa variável instrui o sistema de build a:
+
+* Escanear o diretório informado;
+* Coletar arquivos `.te` (Type Enforcement) e `.fc` (File Contexts);
+* Mesclar essas regras com a política SELinux geral do dispositivo.
+
+## 📄 Definição da Regra de Permissão (airquality.te)
+
+Criamos uma política específica para autorizar o acesso da HAL à porta serial.
+
+### Arquivo
+
+```text
+device/motorola/nio/sepolicy/vendor/airquality.te
+```
+
+### Código
+
+```te
+# Permitir que a HAL de sensores acesse dispositivos USB Serial genéricos
+allow hal_sensors_default usb_serial_device:chr_file rw_file_perms;
+
+# Permissões adicionais para configuração da linha serial (ioctl)
+allow hal_sensors_default usb_serial_device:chr_file { ioctl };
+
+# Permitir listar/buscar o arquivo dentro do diretório /dev
+allow hal_sensors_default device:dir r_dir_perms;
+```
+
+## 🧠 Anatomia da Regra SELinux
+
+A linha abaixo é interpretada pelo Kernel como uma **exceção explícita de segurança**:
+
+```te
+allow hal_sensors_default usb_serial_device:chr_file rw_file_perms;
+```
+
+### 1. `allow`
+
+Cria uma permissão explícita. Sem essa instrução, o acesso é negado automaticamente.
+
+### 2. `hal_sensors_default` (Domínio de Origem)
+
+* Representa o processo que solicita o acesso;
+* É o domínio no qual a HAL de sensores é executada;
+* Indica que **a HAL é quem está acessando o hardware**.
+
+### 3. `usb_serial_device` (Tipo de Destino)
+
+* Rótulo SELinux aplicado automaticamente a dispositivos `/dev/ttyUSB*`;
+* Definido pelo próprio AOSP;
+* Representa dispositivos USB-Serial genéricos (CP210x, FTDI, CH34x).
+
+### 4. `chr_file` (Classe do Objeto)
+
+* Indica que o alvo é um **arquivo de caractere**;
+* Portas seriais transmitem dados como stream contínuo;
+* Diferente de arquivos de bloco (`blk_file`).
+
+### 5. `rw_file_perms` (Permissões)
+
+Macro que agrupa permissões comuns:
+
+* `open`
+* `read`
+* `write`
+* `getattr`
+* `lock`
+* `append`
+
+Essas permissões permitem leitura e escrita completas na interface serial.
+
+## ⚠️ Resolução de Conflito de Rótulos (file_contexts)
+
+Durante o desenvolvimento, foi realizada uma tentativa inicial de criar um rótulo personalizado para `/dev/ttyUSB*`, o que resultou em erro de build.
+
+### ❌ O Problema
+
+O AOSP já define:
+
+```text
+/dev/ttyUSB* → usb_serial_device
+```
+
+Criar um novo rótulo para o mesmo caminho gerou o erro:
+
+> *Multiple different specifications for the same file*
+
+O SELinux **não permite múltiplos rótulos para o mesmo objeto**.
+
+### ✅ A Solução
+
+* Remover o arquivo `file_contexts` personalizado;
+* Utilizar o rótulo padrão do sistema (`usb_serial_device`);
+* Ajustar a política `.te` para trabalhar com o tipo já existente.
+
+Essa abordagem é **mais segura, compatível e alinhada ao padrão AOSP**.
+
+## 🔁 Recompilação do Kernel e Imagens do Sistema
+
+Após a definição das **configurações de Kernel**, **regras do ueventd** e **políticas SELinux**, é necessário **recompilar as imagens** para que essas alterações sejam incorporadas de forma definitiva ao sistema.
+
+Esta etapa **garante que todo o stack de baixo nível (Kernel + Vendor) reflita corretamente as mudanças** realizadas para habilitar a comunicação USB-Serial com o ESP32.
+
+## 🚀 1. Compilando as Imagens
+
+Nesta fase, as regras são incorporadas dentro das imagens binárias do Android.
+
+```bash
+croot
+mka bootimage vendorimage
+```
+
+* **bootimage**: contém o Kernel e o ramdisk (drivers USB-Serial, configuração de kernel embutida).
+* **vendorimage**: contém regras de permissões, arquivos do ueventd e políticas SELinux específicas do dispositivo.
+
+A compilação deve finalizar com a mensagem:
+
+```bash
+build completed successfully
+```
+
+## ⚡ 2. Flasheando no Dispositivo (Fluxo Padrão)
+
+Com as imagens geradas, o fluxo tradicional de flash seria:
+
+```bash
+# 1. Flash do Boot (Kernel + Ramdisk)
+fastboot flash boot boot.img
+
+# 2. Reiniciar para Fastbootd (necessário para partições dinâmicas)
+fastboot reboot fastboot
+
+# 3. Flash do Vendor (SELinux, ueventd, configs)
+fastboot flash vendor vendor.img
+
+# 4. Reiniciar o sistema
+fastboot reboot
+```
+
+### ⚠️ Problema Encontrado
+
+Durante os testes, o **Fastbootd travou durante comunicação via hub-usb (comunicação serial)**, fazendo com que:
+
+* A interface USB fosse desligada
+* A comunicação com o host fosse perdida
+
+Esse comportamento é relativamente comum em dispositivos com **partições dinâmicas**, especialmente quando há:
+
+* Incompatibilidade entre `boot.img` e `vendor.img`
+* Bugs conhecidos no Fastbootd de builds userdebug/eng
+
+Como o **flash do vendor.img depende obrigatoriamente do Fastbootd**, foi necessário utilizar uma abordagem alternativa.
+
+## 🛠️ Solução: Gravação Direta da Partição (Bypass Fastboot)
+
+### O que é o Bypass Fastboot?
+
+O *Bypass Fastboot* consiste em gravar diretamente a imagem na partição de destino usando o próprio Linux do Android, ignorando completamente o bootloader.
+
+Essa técnica é amplamente utilizada em:
+
+* Ambientes de desenvolvimento AOSP
+* Recuperação de dispositivos semi-brickados
+* Depuração de partições dinâmicas
+
+Ela é possível porque, com acesso root, as partições do sistema são expostas como arquivos em `/dev/block/`.
+
+## 🧪 3. Gravação Direta do vendor.img via ADB + DD
+
+### Pré-requisitos
+
+* LineageOS iniciado normalmente (mesmo com vendor antigo)
+* Build **userdebug** ou **eng**
+* Acesso root via ADB
+
+### 3.1 Preparação (No PC)
+
+Certifique-se de que o sistema está totalmente iniciado.
+
+```bash
+adb root
+adb devices
+```
+
+### 3.2 Identificar o Slot Ativo
+
+⚠️ **Nunca chute o slot ativo.**
+
+```bash
+adb shell getprop ro.boot.slot_suffix
+```
+
+* Retorno `_a` → partição alvo: `vendor_a`
+* Retorno `_b` → partição alvo: `vendor_b`
+
+### 3.3 Enviar a Imagem para o Dispositivo
+
+```bash
+adb push out/target/product/nio/vendor.img /data/local/tmp/vendor.img
+```
+
+### 3.4 Gravação Manual da Partição (DD Command)
+
+Entre no shell do Android:
+
+```bash
+adb shell
+```
+
+Verifique se a partição existe (exemplo para slot _a):
+
+```bash
+ls -l /dev/block/mapper/vendor_a
+```
+
+Se o dispositivo existir, execute a gravação:
+
+```bash
+dd if=/data/local/tmp/vendor.img of=/dev/block/mapper/vendor_a bs=4M
+```
+
+**Parâmetros:**
+
+* `if` (*Input File*): imagem compilada do vendor
+* `of` (*Output File*): partição real do sistema
+* `bs=4M`: tamanho de bloco maior para acelerar a escrita
+
+Aguarde até o comando finalizar e retornar ao prompt.
+
+### 3.5 Reiniciar o Sistema
+
+```bash
+reboot
+```
+
+## 🔍 Por que isso funciona?
+
+O Android é, fundamentalmente, um sistema Linux. As partições de boot, vendor e system são expostas como dispositivos de bloco em `/dev/`.
+Com acesso **root**, é possível sobrescrever essas partições **enquanto o sistema está em execução**, de forma controlada.
+
+Ao reiniciar:
+
+* O bootloader carrega o mesmo boot.img já funcional
+* O novo `vendor.img` é montado
+* As regras de **ueventd** e **SELinux** atualizadas entram em vigor
+
+Essa técnica permite continuar o desenvolvimento mesmo quando o Fastbootd se mostra instável ou inutilizável.
+
+## ✅ Resultado Esperado
+
+Após o reboot:
+* O ESP32 é corretamente enumerado
+* `/dev/ttyUSB*` ou `/dev/ttyACM*` pertence a `system:system`
+* A HAL consegue acessar o dispositivo sem violações SELinux
+
+Esta etapa conclui a **integração completa de baixo nível**: Kernel + Vendor + Políticas de Segurança.
+
+
+# 🧪 Testes e Validação da Integração (Kernel + Vendor + ESP32)
+
+Esta seção valida, de ponta a ponta, toda a cadeia de integração:
+
+**`Kernel → ueventd → SELinux → User Space → ESP32`**
+
+
+## ✅ Verificando se o Flash Funcionou
+
+Antes de conectar o ESP32, confirme que o dispositivo está executando **a imagem compilada recentemente**.
+
+Entre no shell:
+
+```bash
+adb shell
+```
+
+### 1. Verificar data de build do Vendor
+
+```bash
+getprop ro.vendor.build.date
+```
+
+**Esperado**: data/hora correspondente à última compilação.
+
+### 2. Verificar fingerprint do Vendor
+
+```bash
+getprop ro.vendor.build.fingerprint
+```
+
+Confirme se o fingerprint corresponde ao build (`userdebug`, chaves de teste, etc.).
+
+## 🎯 Testando o ESP32
+
+### 1. Preparar o ESP32 (Código Arduino)
+
+Grave o código abaixo no ESP32:
+
+```cpp
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.println("Android, voce esta me ouvindo?");
+  delay(1000);
+}
+```
+
+> ⚠️ A velocidade configurada é **115200** e deve ser usada no Android.
+
+### 2. Preparar o Android (Shell)
+
+```bash
+adb root
+adb shell
+```
+
+#### Passo A – Verificar existência do nó
+
+```bash
+ls -l /dev/ttyUSB0
+```
+
+Se não existir, reconecte o cabo USB.
+
+#### Passo B – Configurar a porta serial
+
+```bash
+stty -F /dev/ttyUSB0 115200 raw
+```
+
+Em caso de erro:
+
+```bash
+stty -F /dev/ttyUSB0 115200 sane
+stty -F /dev/ttyUSB0 raw
+```
+
+#### Passo C – Ler os dados
+
+```bash
+cat /dev/ttyUSB0
+```
+
+## 📟 Resultado Esperado
+
+```text
+Android, voce esta me ouvindo?
+Android, voce esta me ouvindo?
+Android, voce esta me ouvindo?
+```
+
+## ✅ Conclusão da Etapa
+
+Com Kernel, ueventd e SELinux corretamente configurados:
+
+* O ESP32 é enumerado sem conflitos;
+* A porta serial é acessível pela HAL;
+* O SELinux não bloqueia a comunicação;
+* O sistema está pronto para a implementação da **HAL Serial definitiva** e integração com o Framework Android.
+
