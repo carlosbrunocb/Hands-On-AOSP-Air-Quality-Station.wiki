@@ -185,7 +185,7 @@ Nesta página,após ter executado o comando brunch nio ou ter executado os coman
 
 - `dtbo.img`
 - `vendor_boot.img`
-- `lineage-23.0-20260112-nightly-nio-signed.zip`
+- `lineage-21.0-20260128-UNOFFICIAL-nio.zip`
 - `boot.img`
 
 Para isso execute:
@@ -196,14 +196,13 @@ cp -i \
 ~/android/lineage/out/target/product/nio/boot.img \
 ~/android/lineage/out/target/product/nio/vendor_boot.img \
 ~/android/lineage/out/target/product/nio/dtbo.img \
-~/android/lineage/out/target/product/nio/lineage-21.0-20260128-UNOFFICIAL-nio.zip \
 .
 ```
-A tag -i serve para verificar a existência desses arquivos, caso já estejam na pasta, pergunta se deve ser feito a substituição ou não deles.
+A tag -i serve para verificar a existência desses arquivos, caso já estejam na pasta, pergunta se deve ser feito a substituição ou não deles. O arquivo zip muda dependendo de quando ele foi compilado pelo sistema, portanto você precisa copiá-lo para o diretório, basta seguir o mesma estrutura do comando acima e selecionar o arquivo zip em questão.
 
-CUIDADO! Aparelhos saídos da fábricas possuem normalmente apenas um dos slot carregados com os arquivos de boot, ou seja, se imagem que for carregada estiver com algum problema que não permita acessar o RECOVERY MODE, o celular está condenado! o que chamamos de "hardbricked device" algo como, dispositivo muito quebrado, pois várias de suas funções foram perdidas ou sobrescritas impossibilitando o seu funcionamento.
+CUIDADO! Aparelhos saídos da fábricas possuem normalmente apenas um dos slot carregados com os arquivos de boot, ou seja, se imagem que for carregada estiver com algum problema que não permita acessar o RECOVERY MODE(processo esse feito pelos arquivos de boot.img e vendor_boot.img), o celular está condenado! o que chamamos de "hardbricked device" algo como, dispositivo muito quebrado, pois várias de suas funções foram perdidas ou sobrescritas impossibilitando o seu funcionamento, o equivalente de não podermos acessar a BIOS/UEFI de um computador.
 
-Para evitar este problema basta que o segundo slot esteja preenchindo com alguma partição já compilada, para isso utilize basta clicar [aqui](https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip) para baixar arquivo que copia a sua ROM atual para este segundo slot. Em caso de problemas com o primeiro slot que foi alterado, o próprio sistema verifica e inicia o conteúdo do segundo slot.
+Para evitar este problema basta que o segundo slot esteja preenchindo com alguma partição já compilada, para isso utilize basta clicar [aqui](https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip) para baixar arquivo ROM do Lineage já compilado. Em caso de problemas com o primeiro slot que foi alterado, o próprio sistema verifica e inicia o conteúdo do segundo slot.
 Salve o arquivo no mesmo diretório que estão os arquivos de boot.
 
 
@@ -263,59 +262,33 @@ Agora realize as seguintes alterações
 Toque na opção Factory reset → Format data/factory reset → Format data. Em seguida, retorne para o Menu Principal.
 ```
 
+IMPORTANTE! Agora vamos carregar a segunda ROM para o dispostivo, realize o seguinte passo:
 
-
-
-
-
-Baixe também o arquivo copy-partitions.zip deste endereço: https://mirrorbits.lineageos.org/tools/copy-partitions-20220613-signed.zip. Não se esqueça de salvar esses arquivos no diretório ~/android/flash/full.
-
-Por padrão o nosso modelo de celular não vem com o modo recovery instalado. Vamos usar a ferramenta fastboot para instalar o modo recovery do LineageOS. Para isso, o primeiro passo é habilitar a Depuração USB do celular. Para isso, siga [esse tutorial](https://www.techtudo.com.br/dicas-e-tutoriais/2018/06/como-ativar-a-depuracao-usb-do-android.ghtml).
-Em seguida, precisamos deixar o nosso celular no modo "bootloader". Para isso, basta conectar o dispositivo na porta USB e digitar no terminal:
-```sh
-adb reboot bootloader
-```
-O modo "bootloader" é muito bonito. A tela do celular vai ter o estilo minimalista de um terminal Linux. Dentro desse ambiente, insira os seguintes comandos no computador. Esses comandos vão substituir as partições dtbo e vendor_boot originais pelas partições modificadas do LineageOS.
-```sh
-fastboot flash dtbo dtbo.img
-fastboot flash vendor_boot vendor_boot.img
-```
-
-Grave a partição boot modificada com o modo recovery e fastboot do LineageOS:
-```sh
-fastboot flash boot boot.img
-```
-
-Agora devemos realizar a instalação da Imagem do LineageOS via RECOVERY MODE
-
-Primeiro, precisamos da imagem do LineageOS 23 mais recente. Caso você ainda não tenha baixado ou queira obter a versão mais atualizada, acesse o link https://lineage-archive.timschumi.net/#nio e baixe o arquivo .zip mais recente do LineageOS 23 para o dispositivo nio (Moto G100).
-
-Agora, acesse o modo RECOVERY do dispositivo, para isso basta segurar os botões DIMINUIR_VOLUME e BOTAO_ENERGIA sem parar até aparecer um menu do lineage após o aparelho desligar.
-
-Dentro do modo RECOVERY, primeiro formate a memória do celular. Para isso:
-```sh
-Toque na opção Factory reset → Format data/factory reset → Format data. Em seguida, retorne para o Menu Principal.
-```
-
-Faça o sideload da Imagem copy-partitions. Nesse aparelho, é possível que o slot inativo contenha dados de firmware muito desatualizado. Isso pode resultar em hard brick em alguns casos. Para evitar isso vamos copiar o conteúdo do slot atual para o slot inativo.
 ```sh
 Escolha a opção Apply Update > Apply from ADB
 ```
+Agora de volta ao terminal, digite:
 
-No seu notebook faça o sideload com o comando: 
 ```sh
 adb sideload copy-partitions.zip
 ```
 
-Faça o sideload da imagem do LineageOS. Ainda no menu Apply update, clique novamente em Apply from ADB. Em seguida, faça o sideload com o comando: 
+Pronto agora nosso segundo slot foi preeenchido por uma segunda ROM. Agora vamos realizar o carregamento da nossa ROM, para isso, ainda no menu Apply update, clique novamente em Apply from ADB. Em seguida, faça o carregamento da nova ROM no terminal digitando:
+
 ```sh
-adb sideload lineage-23.0-20260112-nightly-nio-signed.zip
+adb sideload lineage-21.0-20260128-UNOFFICIAL-nio.zip
 ```
-Volte ao menu principal e clique em Reboot system now, você será redirecionado ao menu do bootloader. Após o celular iniciar ative o menu de Desenvolvedor:
+
+Volte ao menu principal e clique em Reboot system now, você será redirecionado ao menu do bootloader.
+Após o celular iniciar ative o menu de Desenvolvedor:
+
 ```sh
 Abra o aplicativo de configurações → About phone → clique em Build number 5 vezes
+
 ```
+
 Ative o modo de depuração e root debugging:
+
 ```sh
 Abra o aplicativo de configurações 
 → System 
@@ -323,4 +296,4 @@ Abra o aplicativo de configurações
 → clique em USB debbuging, Rooted debugging e Wireless debugging.
 ```
 
-Pronto agora seu dispositivo já está carregado com a Imagem do LineageOS! Podemos seguir com a instalação no desktop!
+Pronto! Agora você tem o Lineage oficialmente instalado!
