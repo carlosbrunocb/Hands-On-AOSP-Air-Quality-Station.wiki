@@ -1,4 +1,4 @@
-# Task 3 – Comunicação Serial USB e Preparação da HAL
+# [Task 3] Comunicação Serial USB e Preparação da HAL
 
 **Status:** ✅ Concluído
 **Data:** 28/01/2026
