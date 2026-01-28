@@ -77,7 +77,9 @@ Este comando irá baixar todos os arquivos do diretório repo, a tag --depth=1 i
 ```sh
 repo sync -c -j$(nproc) 
 ```
+
 Nesta etapa, será baixado o AOSP inteiro, o que leva um bom tempo. Siga os próximos passos apenas depois de terminar o download.
+
 
 Após realizar o download, podemos verificar que a sua estrutura é parecido com um a de um AOSP genérico, disponibilizado pela Google. Porém, algumas ferramentas utilizadas pelos usuários e definidas pelo source build/envsetup.sh são bem diferentes.
 
@@ -144,6 +146,8 @@ brunch nio
 
 O comando brunch será usado para compilar-mos o kernel do disposivo nio.
 Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o LineageOS no nosso smartphone motorola.
+
+Caso tenha alguma dúvida sobre o porque utilizar os comandos, cujas tags parecem não fazer muito sentido, sinta-se livre para verificar a sessão Home para explicação mais detalhada dos comandos.
 
 # Instalação no Smartphone
 
