@@ -138,7 +138,7 @@ cd ~/android/lineage
 
 cd kernel/motorola/sm8250
 ```
-Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/lineage-21-MMI-T1RAS33.55-15-10-6). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'mka kernel':
+Podemos perceber que o nome da pasta não contém o codinome do aparelho ('nio') e sim o codenome do seu chipset 'sm8250' (Snapdragon 865), o diretório se encontra nesse [link do GitHub](https://github.com/moto-sm8250/android_kernel_motorola_sm8250/tree/lineage-21-MMI-T1RAS33.55-15-10-6). Para compilar o kernel basta voltar a raiz do LineageOS e executar o comando 'mka kernel':
 ```sh
 croot
 brunch nio
