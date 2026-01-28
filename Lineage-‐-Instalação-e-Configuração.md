@@ -157,6 +157,14 @@ mka dtboimage
 mka vendorbootimage
 ```
 
+porém ainda vamos precisar do arquivo zip que será carregado para o seu dispositivo nio, para isso é preciso que kernel seja completamente compilado, porém como já temos as imagens podemos apenas executar o seguinte comando:
+
+```sh
+mka bacon
+```
+
+Este comando é bem parecido com brunch, porém ele não gera as imagens de boot e também leva o mesmo tempo para compilar que brunch. Porém é mais fácil para debugar em caso de erros de compilação, pois tem menos arquivos para verificar e compilar.
+
 Pronto! Agora temos o LineageOS com o kernel mais recente para o nosso dispositivo. Podemos, agora, fazer personalizações! Nas próximas seções, iremos instalar o LineageOS no nosso smartphone motorola.
 
 Caso tenha alguma dúvida sobre o porque utilizar os comandos, cujas tags parecem não fazer muito sentido, sinta-se livre para verificar a sessão [[Home]] para explicação mais detalhada dos comandos.
