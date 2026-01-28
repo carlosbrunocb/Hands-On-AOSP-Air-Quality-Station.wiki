@@ -26,14 +26,35 @@ Agora vamos baixar o código fonte do Lineage OS 21.0 para o nosso Moto G100 e p
 
 Para realizar o download do repositório no desktop, é importante que o usuário cumpra seguintes requisitos de hardware apresentados anteriormente.
 
-Antes de iniciar os procedimentos, devemos ter instalado:
+Antes de iniciar os procedimentos, devemos ter as ferramentas git e python3 instaladas corretamente, para isso, execute os seguintes comandos :
 
 ```sh 
 sudo apt update
 sudo apt install git
 sudo apt install wget python3 python-is-python3
 ```
-Devemos também configurar o 
+Devemos também configurar o seu usuário e seu email:
+
+```sh
+git config --global user.name [Seu Nome]
+git config --global user.email [Seu E-Mail]
+```
+após este procedimento, precisamos instalar a seguinte extensão do git:
+
+```sh
+sudo apt install git-lfs
+git lfs install
+```
+Está extensão nos permite baixar arquivos grande como vídeos, base de dados e imagens de alta resolução de maneira eficiente. 
+
+Para saber se a extensão foi corretamente baixada e instalada, execute:
+
+```sh
+git lfs version
+```
+
+Agora vamoss realizar a configuração dos diretórios do Lineage!
+
 
 Na pasta diretório padrão de usuário, home/user, utilize os seguintes comando:
 ```sh 
