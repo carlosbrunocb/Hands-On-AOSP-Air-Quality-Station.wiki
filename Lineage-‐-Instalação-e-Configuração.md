@@ -89,7 +89,7 @@ source build/envsetup.sh
 
 breakfast nio
 ```
-O comando source é utilizado para que possamos utilizar alguns comandos específicos do Androd como, mka bacon, brunch, breakfast, etc. Caso queira verificar a lista de comandos disponíveis no envsetup.sh basta realizar a sua leitura digitando cat vendor/lineage/build/envsetup.sh.
+O comando source é utilizado para que possamos utilizar alguns comandos específicos do Android como, mka bacon, brunch, breakfast, etc. Caso queira verificar a lista de comandos disponíveis no envsetup.sh basta realizar a sua leitura digitando cat vendor/lineage/build/envsetup.sh.
 
 Já o comando breakfast, é utilizado para selecionar o dispositivo nio(G100). 
 
