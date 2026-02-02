@@ -536,14 +536,18 @@ device/motorola/nio/sepolicy/vendor/airquality.te
 ### Código
 
 ```te
-# Permitir que a HAL de sensores acesse dispositivos USB Serial genéricos
-allow hal_sensors_default usb_serial_device:chr_file rw_file_perms;
+# --- Política SELinux para AirQuality HAL ---
 
-# Permissões adicionais para configuração da linha serial (ioctl)
-allow hal_sensors_default usb_serial_device:chr_file { ioctl };
-
-# Permitir listar/buscar o arquivo dentro do diretório /dev
+# Permitir buscar o arquivo no diretório /dev
 allow hal_sensors_default device:dir r_dir_perms;
+
+# Permissão Completa:
+# - open/read/write: Leitura e escrita básica
+# - ioctl: Configuração de BaudRate (essencial para corrigir o buffer overflow)
+# - getattr: Verificar se o arquivo existe
+# - lock: Bloqueio exclusivo da porta
+# - append: Adicionar dados (raro em serial, mas parte do set padrão)
+allow hal_sensors_default usb_serial_device:chr_file { open read write ioctl getattr lock append map };
 ```
 
 ## 🧠 Anatomia da Regra SELinux
