@@ -1,4 +1,4 @@
-# AirQuality HAL – Investigação e Resolução de Problemas <br>(LineageOS 21 / Android 14) </br>
+# AirQuality HAL – Investigação e Resolução de Problemas (LineageOS 21 / Android 14)
 
 Este documento descreve os principais problemas encontrados durante o desenvolvimento e integração da SubHAL de sensores **AirQuality / AirStation (ESP32)** no LineageOS 21 (Android 14), bem como as investigações realizadas e as soluções aplicadas.
 ***
