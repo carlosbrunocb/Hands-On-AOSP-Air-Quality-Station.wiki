@@ -438,4 +438,91 @@ adb shell start vendor.sensors-hal-2-0-multihal
 
 **Nota**: Ao reiniciar a HAL, os sensores ficarão indisponíveis por alguns segundos. O SensorService tentará se reconectar automaticamente.
 
+# 📘 Redução de Tamanho da Partição Vendor no LineageOS 21
 
+## 📌 Contexto
+
+Durante o desenvolvimento e integração de novos drivers e módulos (como o Sub-HAL de sensores), foi identificado um erro recorrente durante a geração da imagem `vendor.img`:
+```
+No space left on device
+```
+
+Esse problema ocorre porque a partição **vendor** em dispositivos baseados no SoC **Qualcomm SM8250** possui um tamanho físico limitado (≈ 608 MB).
+
+Para viabilizar a inclusão dos novos componentes, foi necessário reduzir o tamanho da imagem removendo pacotes não essenciais.
+
+## 🎯 Objetivo
+
+Liberar espaço na partição `vendor` removendo aplicativos e serviços proprietários não críticos, garantindo espaço suficiente para:
+- Drivers customizados
+- HALs adicionais
+- Configurações específicas do projeto
+
+## 📂 Arquivo Modificado
+
+O ajuste foi realizado no seguinte arquivo:
+```
+vendor/motorola/sm8250-common/sm8250-common-vendor.mk
+```
+
+Este arquivo define os pacotes incluídos na imagem `vendor.img`.
+
+## 🛠️ Modificação Realizada
+
+No arquivo `.mk`, foram removidos (ou comentados) pacotes pesados dentro da variável:
+```
+PRODUCT_PACKAGES += \
+```
+
+### Pacotes Removidos
+
+Os seguintes componentes foram desabilitados:
+Pacote              | Descrição
+------------------- | --
+CneApp              | Connectivity Engine da Qualcomm
+ImsRcsService       | Serviços RCS (Rich Communication Services)
+QtiTelephonyService | Extensões de telefonia Qualcomm
+WfdService          | Wi-Fi Display / Miracast
+ims                 | Dependências do subsistema IP Multimedia
+
+### Exemplo de Alteração
+
+Antes:
+```
+PRODUCT_PACKAGES += \
+    CneApp \
+    ImsRcsService \
+    QtiTelephonyService \
+    WfdService \
+    ims
+```
+
+Depois:
+```
+# PRODUCT_PACKAGES += \
+#     CneApp \
+#     ImsRcsService \
+#     QtiTelephonyService \
+#     WfdService \
+#     ims
+```
+
+Ou remoção direta, conforme política do projeto.
+
+## 📈 Resultado Obtido
+
+Após a modificação:
+- 📉 Redução do tamanho da `vendor.img`: **~30MB a 50MB**
+- ✅ Build concluído com sucesso
+- ❌ Erro "No space left on device" eliminado
+- 📦 Espaço liberado para novos módulos
+
+## ⚠️ Impactos e Considerações
+
+### Funcionalidades Afetadas
+
+Com a remoção dos pacotes, as seguintes funcionalidades podem ser parcialmente impactadas:
+- RCS (mensagens avançadas)
+- Wi-Fi Display (Miracast)
+- Serviços IMS proprietários
+Essas funcionalidades **não são essenciais** para o funcionamento do sensor de qualidade do ar ou para o desenvolvimento do projeto.
