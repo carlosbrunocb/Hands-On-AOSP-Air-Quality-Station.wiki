@@ -14,7 +14,6 @@ A implementação segue os princípios **SOLID**, focando na responsabilidade ú
 ```text
 sensors/airquality/
 ├── Android.bp                 # Script de build (Soong)
-├── hals.conf                  # Configuração de carregamento da Multi-HAL
 ├── sensors_airquality.xml     # Manifesto de sensores (opcional/moderno)
 ├── simple_test.cpp            # Ferramenta de teste de sanidade (NDK)
 ├── AirQualitySubHal.cpp/h     # [Controller] Gerencia ciclo de vida e eventos
