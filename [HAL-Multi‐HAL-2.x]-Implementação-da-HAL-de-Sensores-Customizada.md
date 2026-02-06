@@ -1,4 +1,4 @@
-# [HAL/Multi-HAL 2.x] Implementação da HAL de Sensores Customizada
+# Implementação da HAL/Multi-HAL 2.x de Sensores Customizada
 
 Esta página documenta a implementação da camada de abstração de hardware (HAL) para a integração da estação de qualidade do ar (Projeto AirStation/ESP32) no Android 14 (LineageOS 21) rodando no Motorola Moto G100 (Nio).
 
