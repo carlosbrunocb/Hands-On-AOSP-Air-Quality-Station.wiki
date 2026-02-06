@@ -16,11 +16,15 @@ sensors/airquality/
 ├── Android.bp                 # Script de build (Soong)
 ├── sensors_airquality.xml     # Manifesto de sensores (opcional/moderno)
 ├── simple_test.cpp            # Ferramenta de teste de sanidade (NDK)
-├── AirQualitySubHal.cpp/h     # [Controller] Gerencia ciclo de vida e eventos
+├── AirQualitySubHal.h         # [Controller] Gerencia ciclo de vida e eventos
+├── AirQualitySubHal.cpp       # [Controller] Gerencia ciclo de vida e eventos
 ├── sensors/
-│   └── AirQualitySensor.cpp/h # [Model] Definição dos atributos de cada sensor
+│   └── AirQualitySensor.h     # [Model] Definição dos atributos de cada sensor
+│   └── AirQualitySensor.cpp   # [Model] Definição dos atributos de cada sensor
 ├── io/
-│   └── SerialReader.cpp/h     # [IO] Leitura assíncrona da porta serial (ttyUSB0)
+│   └── SerialReader.h         # [IO] Leitura assíncrona da porta serial (ttyUSB0)
+│   └── SerialReader.cpp       # [IO] Leitura assíncrona da porta serial (ttyUSB0)
 └── utils/
-    ├── JsonParser.cpp/h       # [Util] Decodificação de JSON para Float
+    ├── JsonParser.h           # [Util] Decodificação de JSON para Float
+    ├── JsonParser.cpp         # [Util] Decodificação de JSON para Float
     └── AirData.h              # [DTO] Estrutura de dados intermediária
