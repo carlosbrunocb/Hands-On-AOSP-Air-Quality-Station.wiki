@@ -358,3 +358,84 @@ adb shell dmesg | grep usb
 ## Conclusão
 
 Este procedimento permite iterar rapidamente em mudanças de kernel sem recompilar toda a ROM, reduzindo o tempo de ciclo e facilitando o debug de drivers e integrações de hardware.
+
+***
+
+# 🐞 Guia de Debug e Testes - AirQuality HAL
+
+Este secção descreve os procedimentos padrão para depurar, monitorar e reiniciar a camada de abstração de hardware (HAL) dos sensores de qualidade do ar (Projeto AirStation/ESP32).
+
+## Pré-requisitos
+* Acesso ADB configurado.
+* Dispositivo com build `userdebug` ou `eng` (para acesso root).
+* Comandos executados via terminal.
+
+## 1. Monitoramento em Tempo Real (Logcat)
+
+Para visualizar o fluxo de dados entre o Hardware (ESP32) e o Android, utilizamos o `logcat` filtrando pelas tags específicas da nossa implementação.
+
+### Comandos
+
+```bash
+# 1. Limpa o buffer de logs antigos para facilitar a leitura
+adb logcat -c
+
+# 2. Inicia o monitoramento filtrado (Recomendado)
+adb logcat -v color -s AirQualitySubHal AirQualitySerial SensorsMultiHal
+```
+
+### O que as tags significam?
+
+- **AirQualitySubHal**: Exibi o ciclo de vida (Inicialização, `activate`, `batch`, `flush`). Permite averiguar se o Android acionou a HAL e o monitoramento dos sensores.
+- **AirQualitySerial**: Exibi a comunicação RAW (bruta), entrada e saída de dados da interface serial (`dev/ttyUSB*`). Monitora o JSON chegando do ESP32 e o resultado do parse.
+- **SensorsMultiHal**: Exibi logs do "Gerente" do Android (útil para ver se a biblioteca .so foi carregada corretamente).
+
+## 2. Verificação de Registro no Sistema (Dumpsys)
+
+Para confirmar se o Framework do Android (SensorService) reconheceu e registrou os sensores corretamente na lista global do sistema.
+
+**Comando**:
+```Bash
+adb shell dumpsys sensorservice | grep -iE AirStation -A 5
+```
+
+**Resultado esperado**:
+
+Blocos de informações contendo o nome do sensor, o handle e o consumo de energia:
+```bash
+... Sensor de Particulas PM2.5 | Projeto AirStation (ESP32) | ver: 1 | type: com.airstation.sensor.pm25(65537)       ...
+... Sensor de Particulas PM10 | Projeto AirStation (ESP32) | ver: 1 | type: com.airstation.sensor.pm10(65538)        ...
+... Sensor de Monoxido de Carbono (CO) | Projeto AirStation (ESP32) | ver: 1 | type: com.airstation.sensor.co(65539) ...
+```
+
+## 3. Depuração de Hardware/Kernel (Dmesg)
+
+Se o logcat não mostrar dados chegando, deve -se verificar se o Kernel Linux detectou a conexão USB física com o ESP32.
+Comando
+```Bash
+adb shell dmesg -w | grep tty
+```
+
+**Resultado esperado**:
+- Ao conectar o USB, deve aparecer: **`cp210x converter now attached to ttyUSB0`**.
+- Se aparecerem erros de "disconnect" ou falha de permissão, o problema é físico (cabo/porta) ou de permissão (chmod).
+
+## 4. Reiniciar a HAL (Hot Reload)
+
+Durante o desenvolvimento, se você fizer um adb push de uma nova versão da biblioteca `.so`, não é necessário reiniciar o celular inteiro. Basta reiniciar o serviço da HAL.
+
+**Comandos**:
+```Bash
+# Ganhar acesso root (necessário para parar serviços de vendor)
+adb root
+
+# Parar o serviço da Multi-HAL 2.0
+adb shell stop vendor.sensors-hal-2-0-multihal
+
+# Iniciar novamente (a nova lib será recarregada)
+adb shell start vendor.sensors-hal-2-0-multihal
+```
+
+**Nota**: Ao reiniciar a HAL, os sensores ficarão indisponíveis por alguns segundos. O SensorService tentará se reconectar automaticamente.
+
+
