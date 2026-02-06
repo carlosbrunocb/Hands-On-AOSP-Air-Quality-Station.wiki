@@ -28,12 +28,14 @@ sensors/airquality/
     ├── JsonParser.h           # [Util] Decodificação de JSON para Float
     ├── JsonParser.cpp         # [Util] Decodificação de JSON para Float
     └── AirData.h              # [DTO] Estrutura de dados intermediária
+```
 
 ## 2. Arquitetura da Solução Desenvolvida
 
 O sistema opera interceptando dados da porta serial, convertendo-os em eventos do Android e injetando-os no framework de sensores.
 Diagrama de Integração (Hardware ↔ Android)
 
-<img width="8192" height="755" alt="image" src="https://github.com/user-attachments/assets/23eee1e4-d469-4ae3-b53b-cca248f49c9d" />
+<img width="1256" alt="image" src="https://github.com/user-attachments/assets/4e416eea-c993-46d3-bd40-6380d2c70936" />
+
 
 
