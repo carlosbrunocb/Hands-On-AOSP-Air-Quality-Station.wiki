@@ -1,0 +1,27 @@
+# [HAL/Multi-HAL 2.x] Implementação da HAL de Sensores Customizada
+
+Esta página documenta a implementação da camada de abstração de hardware (HAL) para a integração da estação de qualidade do ar (Projeto AirStation/ESP32) no Android 14 (LineageOS 21) rodando no Motorola Moto G100 (Nio).
+
+A solução utiliza a arquitetura **Android Sensors Multi-HAL 2.0**, permitindo a coexistência de sensores customizados externos com os sensores nativos do dispositivo.
+
+---
+
+## 1. Estrutura do Projeto
+
+A implementação segue os princípios **SOLID**, focando na responsabilidade única (SRP) e segregação de interfaces. O código reside em **`device/motorola/nio/sensors/airquality/`**.
+
+### Árvore de Arquivos
+```text
+sensors/airquality/
+├── Android.bp                 # Script de build (Soong)
+├── hals.conf                  # Configuração de carregamento da Multi-HAL
+├── sensors_airquality.xml     # Manifesto de sensores (opcional/moderno)
+├── simple_test.cpp            # Ferramenta de teste de sanidade (NDK)
+├── AirQualitySubHal.cpp/h     # [Controller] Gerencia ciclo de vida e eventos
+├── sensors/
+│   └── AirQualitySensor.cpp/h # [Model] Definição dos atributos de cada sensor
+├── io/
+│   └── SerialReader.cpp/h     # [IO] Leitura assíncrona da porta serial (ttyUSB0)
+└── utils/
+    ├── JsonParser.cpp/h       # [Util] Decodificação de JSON para Float
+    └── AirData.h              # [DTO] Estrutura de dados intermediária
