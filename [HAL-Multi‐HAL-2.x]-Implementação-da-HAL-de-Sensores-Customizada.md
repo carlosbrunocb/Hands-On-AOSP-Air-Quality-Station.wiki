@@ -33,9 +33,73 @@ sensors/airquality/
 ## 2. Arquitetura da Solução Desenvolvida
 
 O sistema opera interceptando dados da porta serial, convertendo-os em eventos do Android e injetando-os no framework de sensores.
-Diagrama de Integração (Hardware ↔ Android)
 
-<img width="1256" alt="image" src="https://github.com/user-attachments/assets/4e416eea-c993-46d3-bd40-6380d2c70936" />
+### Diagrama de Integração (Hardware ↔ Android)
+<img height="142" alt="image" src="https://github.com/user-attachments/assets/9bbd9d41-09c2-4fdc-806e-96790fed0273" />
 
+
+## 3. Hierarquia de Classes (Design de Código)
+
+A implementação C++ foi estruturada para desacoplar a leitura física (Serial) da lógica de negócios (HAL).
+- **AirQualitySubHal**: Implementa a interface **`ISensorsSubHal`** do Google. Atua como **Facade**.
+- **SerialReader**: Gerencia a thread de leitura e o descritor de arquivo.
+- **JsonParser**: Classe utilitária pura para **conversão de dados**.
+- **AirQualitySensor**: Abstração de um sensor individual (PM2.5, CO, etc.).
+
+### Diagrama de Classes
+<img height="1256" alt="image" src="https://github.com/user-attachments/assets/b240cfa8-7457-4be6-94a6-5de16b211b75" />
+
+## 4. Compilação e Deploy
+
+Para embarcar a solução no Motorola G100 (LineageOS 21), siga os passos abaixo.
+
+### 4.1. Compilação
+
+No diretório raiz do Android, execute:
+```bash
+# Carregar ambiente
+source build/envsetup.sh
+lunch lineage_nio-userdebug
+
+# 1. Compilar a Biblioteca da HAL (.so)
+m sensors.airquality
+
+# 2. Compilar a Ferramenta de Teste (Executável)
+m airquality_test
+```
+
+### 4.2. Instalação (Deploy via ADB)
+
+Como foi modificado a partição **`/vendor`**, é necessário acesso **root** e **remontagem**.
+```bash
+adb root && adb remount
+
+# 1. Instalar a HAL
+adb push out/target/product/nio/vendor/lib64/hw/sensors.airquality.so /vendor/lib64/hw/
+
+# 2. Atualizar Configuração (hals.conf)
+# Certifique-se que o arquivo lista: sensors.airquality.so
+adb push device/motorola/nio/sensors/airquality/hals.conf /vendor/etc/sensors/
+
+# 3. Instalar Dependência JSON (se necessário)
+adb push out/target/product/nio/vendor/lib64/libjsoncpp.so /vendor/lib64/
+
+# 4. Instalar Ferramenta de Teste (No sistema para evitar restrições de linker)
+adb push out/target/product/nio/system/bin/airquality_test /system/bin/
+adb shell chmod +x /system/bin/airquality_test
+
+# 5. Configurar Permissões de Hardware
+adb shell chmod 666 /dev/ttyUSB0
+```
+
+## 5. Ciclo de Vida e Fluxo de Dados
+
+Abaixo é detalhado o fluxo desde a solicitação do aplicativo até a entrega do dado. A HAL implementa um gerenciamento inteligente de energia: a leitura da serial só ocorre quando pelo menos um sensor está ativo.
+
+### Fluxograma de Operação
+<img width="512" alt="image" src="https://github.com/user-attachments/assets/de0b8599-471d-46f5-b078-d8bd4666c8ab" />
+
+
+<img height="200" alt="image" src="https://github.com/user-attachments/assets/d1a79f71-df16-4d54-ad2a-d437cd399080" />
 
 
