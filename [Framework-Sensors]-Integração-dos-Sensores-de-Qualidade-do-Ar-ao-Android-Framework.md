@@ -63,8 +63,11 @@ O arquivo **`Sensor.java`** foi modificado para incluir os novos tipos de sensor
 
 Ao tentar atualizar a API com o comando ****``m update-api``****, o sistema de build do Android 14 (LineageOS 21) ****bloqueia a compilação com o seguinte erro****:
 ```bash
-frameworks/base/core/java/android/hardware/Sensor.java:877: error: New API must be flagged with @FlaggedApi: field android.hardware.Sensor.STRING_TYPE_AIR_QUALITY_SOURCE [UnflaggedApi]
+frameworks/base/core/java/android/hardware/Sensor.java:877: error: New API must be flagged with @FlaggedApi: 
+field android.hardware.Sensor.STRING_TYPE_AIR_QUALITY_SOURCE [UnflaggedApi]
 ...
+************************************************************
+Your API changes are triggering API Lint warnings or errors.
 ************************************************************
 Your API changes are triggering API Lint warnings or errors.
 To make these errors go away, fix the code according to the
@@ -75,28 +78,32 @@ exit status 255
 
 ### Causa
 
-O Android 14 introduziu a política **"Trunk Stable"**, exigindo que todas as novas APIs públicas sejam protegidas por _Feature Flags_ (aconfig). Como adicionamos constantes públicas diretamente no Sensor.java sem criar uma flag de infraestrutura, o linter (Metalava) barrou a alteração.
-Solução Adotada: Atualização da Baseline (Opção 1)
+O Android 14 introduziu a política **"Trunk Stable"**, exigindo que todas as novas APIs públicas sejam protegidas por _Feature Flags_ (`aconfig`). Como adicionamos constantes públicas diretamente no `Sensor.java` sem criar uma flag de infraestrutura, o linter (Metalava) barrou a alteração.
 
-Optamos por não implementar a infraestrutura complexa de flags do Google, pois trata-se de um projeto acadêmico/protótipo. Utilizamos a Opção 1 sugerida pelo próprio erro: adicionar as novas APIs à lista de "exceções permitidas" (baseline).
+### Solução Adotada: Atualização da Baseline
 
-Por que a Opção 1?
+Foi decidido não implementar a infraestrutura complexa de flags do Google, pois trata-se de um projeto acadêmico/protótipo. Dessa forma, adotamos a solução sugerida pelo próprio erro: adicionar as novas APIs à lista`Sensor.java``Sensor.java` de "exceções permitidas" (baseline).
 
-    Código Limpo: Mantém o Sensor.java limpo, sem precisar adicionar anotações @SuppressLint("UnflaggedApi") em cada linha.
+Por que?
+- **Código Limpo**: Mantém o `Sensor.java` limpo, sem precisar adicionar anotações `@SuppressLint("UnflaggedApi")` em cada linha.
+- **Manutenibilidade**: Evita conflitos de merge futuros no arquivo principal do framework.
+- **Agilidade**: Permite avançar o desenvolvimento sem configurar arquivos `.aconfig` e namespaces de build.
 
-    Manutenibilidade: Evita conflitos de merge futuros no arquivo principal do framework.
-
-    Agilidade: Permite avançar o desenvolvimento sem configurar arquivos .aconfig e namespaces de build.
-
-Comando de Correção:
-Bash
-
+**Comando de Correção**:
+```bash
 cp "out/soong/.intermediates/frameworks/base/api/api-stubs-docs-non-updatable/android_common/.../api_lint_baseline.txt" "frameworks/base/core/api/lint-baseline.txt"
-
-Após isso, a atualização da API foi bem sucedida:
-Bash
-
+```
+Após a aplicação dessa configuração, a atualização da API poderá ser executada de forma bem sucedida:
+```bash
 m update-api
 m framework
+```
+
+E finalmente pode-se realizar a compilação da HAL para aplicar as alterações de adição do "sensor de origem":
+```bash
+m sensors.airquality libjsoncpp android.hardware.sensors@2.0-service.multihal
+```
+
+
 
 
