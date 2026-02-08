@@ -1,4 +1,4 @@
-# Integração da HAL ao Android Framework
+# Integração dos Sensores da HAL ao Android Framework
 
 Esta página documenta as atividades realizadas na Task 5 do projeto, focada na integração profunda (Deep Integration) entre a camada de abstração de hardware (HAL) e o Framework Android (Java). O objetivo foi tornar os sensores customizados (PM2.5, CO, LPG, etc.) visíveis para qualquer aplicativo Android através da API padrão SensorManager.
 
