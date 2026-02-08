@@ -59,6 +59,39 @@ O arquivo **`Sensor.java`** foi modificado para incluir os novos tipos de sensor
     public static final String STRING_TYPE_AIR_QUALITY_SOURCE = "com.airstation.sensor.air_quality_source";
 ```
 
+## 3. Mapeamento na HAL (C++)
+
+Na camada da HAL, mantivemos a estrutura existente para os sensores de partículas e gases, mas realizamos uma atualização incremental para suportar a identificação da fonte de dados (USB vs Wi-Fi).
+
+**Alteração no Header:** Foi definido um novo Handle estático para o sensor de fonte.
+
+**Arquivo:** `AirQualitySensor.h`
+```C++
+// Handles existentes mantidos
+static const int32_t HANDLE_PM25  = 5001;
+// ...
+static const int32_t HANDLE_SRC   = 5099; ///< Novo Handle para Serial/Wifi
+```
+
+**Alteração na Implementação:** No arquivo C++, adicionamos o `case` para o novo tipo de sensor `SENSOR_SOURCE`, garantindo que o `typeAsString` coincida exatamente com a string definida no Sensor.java.
+
+**Arquivo:** `AirQualitySensor.cpp`
+```C++
+    switch (mType) {
+        // ... Cases existentes (PM2.5, PM10, etc) permanecem inalterados ...
+
+        case SENSOR_SOURCE:
+            mInfo.name = "Air Quality Data Source";
+            mInfo.type = (SensorType)65541; // TYPE_AIR_QUALITY_SOURCE
+            mInfo.typeAsString = "com.airstation.sensor.air_quality_source"; // String Crítica
+            mInfo.maxRange = 1.0f;
+            mInfo.resolution = 1.0f;
+            mInfo.power = 0.1f;
+            mInfo.minDelay = 1000000; // 1Hz
+            break;
+    }
+```
+
 ## 4. Desafio de Compilação: API Lint e Android 14
 
 Ao tentar atualizar a API com o comando ****``m update-api``****, o sistema de build do Android 14 (LineageOS 21) ****bloqueia a compilação com o seguinte erro****:
