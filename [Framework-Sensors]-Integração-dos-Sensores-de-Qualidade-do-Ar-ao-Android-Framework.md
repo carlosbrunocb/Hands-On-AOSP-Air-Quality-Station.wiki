@@ -9,6 +9,9 @@ Para que aplicativos Android possam acessar os dados do ESP32, é necessário de
 - **HAL (C++)**: sensors.airquality.so lê a serial e converte para eventos do Android.
 - **Framework (Java)**: Sensor.java define as constantes públicas para que Apps saibam quais sensores buscar.
 
+<img height="900" alt="image" src="https://github.com/user-attachments/assets/e8679acb-2d35-43db-a914-f60ea1c99519" />
+
+
 ## 2. Implementação no Framework (Java)
 
 O arquivo **`Sensor.java`** foi modificado para incluir os novos tipos de sensores da SubHAL da estação de qualidade de ar. Como o Android não possui tipos nativos para PM2.5 ou CO, utilizou-se o intervalo reservado para fabricantes (TYPE_DEVICE_PRIVATE_BASE).
