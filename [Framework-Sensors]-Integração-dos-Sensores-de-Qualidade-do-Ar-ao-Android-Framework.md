@@ -99,7 +99,7 @@ m update-api
 m framework
 ```
 
-E finalmente pode-se realizar a compilação da HAL para aplicar as alterações de adição do "sensor de origem":
+E finalmente pode-se realizar a **compilação da HAL** para aplicar as alterações de adição do "sensor de origem":
 ```bash
 m sensors.airquality libjsoncpp android.hardware.sensors@2.0-service.multihal
 ```
