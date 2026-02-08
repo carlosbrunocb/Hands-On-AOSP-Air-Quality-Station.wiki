@@ -59,5 +59,44 @@ O arquivo **`Sensor.java`** foi modificado para incluir os novos tipos de sensor
     public static final String STRING_TYPE_AIR_QUALITY_SOURCE = "com.airstation.sensor.air_quality_source";
 ```
 
+## 4. Desafio de Compilação: API Lint e Android 14
+
+Ao tentar atualizar a API com o comando ****``m update-api``****, o sistema de build do Android 14 (LineageOS 21) ****bloqueia a compilação com o seguinte erro****:
+```bash
+frameworks/base/core/java/android/hardware/Sensor.java:877: error: New API must be flagged with @FlaggedApi: field android.hardware.Sensor.STRING_TYPE_AIR_QUALITY_SOURCE [UnflaggedApi]
+...
+************************************************************
+Your API changes are triggering API Lint warnings or errors.
+To make these errors go away, fix the code according to the
+error and/or warning messages above.
+...
+exit status 255
+```
+
+### Causa
+
+O Android 14 introduziu a política **"Trunk Stable"**, exigindo que todas as novas APIs públicas sejam protegidas por _Feature Flags_ (aconfig). Como adicionamos constantes públicas diretamente no Sensor.java sem criar uma flag de infraestrutura, o linter (Metalava) barrou a alteração.
+Solução Adotada: Atualização da Baseline (Opção 1)
+
+Optamos por não implementar a infraestrutura complexa de flags do Google, pois trata-se de um projeto acadêmico/protótipo. Utilizamos a Opção 1 sugerida pelo próprio erro: adicionar as novas APIs à lista de "exceções permitidas" (baseline).
+
+Por que a Opção 1?
+
+    Código Limpo: Mantém o Sensor.java limpo, sem precisar adicionar anotações @SuppressLint("UnflaggedApi") em cada linha.
+
+    Manutenibilidade: Evita conflitos de merge futuros no arquivo principal do framework.
+
+    Agilidade: Permite avançar o desenvolvimento sem configurar arquivos .aconfig e namespaces de build.
+
+Comando de Correção:
+Bash
+
+cp "out/soong/.intermediates/frameworks/base/api/api-stubs-docs-non-updatable/android_common/.../api_lint_baseline.txt" "frameworks/base/core/api/lint-baseline.txt"
+
+Após isso, a atualização da API foi bem sucedida:
+Bash
+
+m update-api
+m framework
 
 
