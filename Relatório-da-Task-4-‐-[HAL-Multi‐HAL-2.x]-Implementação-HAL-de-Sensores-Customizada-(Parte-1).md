@@ -2,34 +2,34 @@
 
 **Status:** ✅ Concluído **Data:** 05/02/2026 **Contexto:** Desenvolvimento da camada de abstração de hardware (HAL) para integrar a estação de qualidade do ar (ESP32) ao framework de sensores do Android 14 (LineageOS 21).
 
-# 1. Objetivo
+## 1. Objetivo
 
 Implementar uma **Sub-HAL (Hardware Abstraction Layer)** compatível com o padrão **Android Multi-HAL 2.X**. O objetivo é transformar os dados brutos JSON recebidos via serial (validados na Task 3) em eventos de sensores padronizados (`sensors_event_t`) que possam ser consumidos por qualquer aplicativo Android através da API `SensorManager`.
 
 A entrega engloba a arquitetura C++, scripts de compilação, configuração de permissões e ferramentas de validação.
 
-# 2. Arquitetura da Solução
+## 2. Arquitetura da Solução
 
 O projeto foi estruturado seguindo os princípios **SOLID**, separando responsabilidades de I/O, lógica de negócio e definição de modelos. A implementação reside em **`device/motorola/nio/sensors/airquality/`**.
 
-## 2.1 Estrutura de Classes
+### 2.1 Estrutura de Classes
 
 - **`AirQualitySubHal` (Controller):** Implementa a interface ISensorsSubHal. Gerencia o ciclo de vida, ativação de sensores e roteamento de eventos.
 - **`SerialReader` (I/O):** Gerencia a thread de comunicação com `/dev/ttyUSB0`. Implementa um loop de **Polling Ativo (Solicitação-Resposta)**.
 - **`JsonParser` (Utility):** Utiliza a biblioteca `libjsoncpp` para converter strings JSON do ESP32 em estruturas C++.
 - **`AirQualitySensor` (Model):** Define os atributos estáticos (Vendor, Power, Range) de cada sensor (PM2.5, CO, Temperatura, etc.).
 
-## 2.2 Fluxo de Dados (Hardware ↔ Framework)
+### 2.2 Fluxo de Dados (Hardware ↔ Framework)
 
 O diagrama abaixo ilustra o ciclo de vida implementado, onde a HAL atua como cliente solicitando dados ao ESP32 (servidor/passivo).
 
 <img height="230" alt="image" src="https://github.com/user-attachments/assets/182c9b8e-c17c-417d-9e6a-502cb8755b92" />
 
-# 3. Implementação e Configuração
+## 3. Implementação e Configuração
 
 Para integrar a solução ao sistema de build do Android (Soong/Make), foram configurados os seguintes arquivos:
 
-## 3.1 Definição de Build (`Android.bp`)
+### 3.1 Definição de Build (`Android.bp`)
 
 Criação da biblioteca compartilhada **`sensors.airquality.so`** e do binário de testes.
 ```json
@@ -51,7 +51,7 @@ cc_library_shared {
 }
 ```
 
-## 3.2 Integração ao Sistema (`device.mk`)
+### 3.2 Integração ao Sistema (`device.mk`)
 
 Instruções para copiar a biblioteca e configurações para a partição `/vendor`.
 ```mk
@@ -63,7 +63,7 @@ PRODUCT_COPY_FILES += \
     device/motorola/nio/sensors/airquality/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 ```
 
-## 3.3 Registro (`hals.conf`)
+### 3.3 Registro (`hals.conf`)
 
 Arquivo que informa ao **`android.hardware.sensors@2.1-service.multihal`** quais bibliotecas carregar:
 ```so
@@ -72,11 +72,11 @@ sensors.ssc.so         # Sensor Hub Qualcomm
 sensors.airquality.so  # <--- HAL que foi Implementada
 ```
 
-# 4. Validação e Testes
+## 4. Validação e Testes
 
 A validação foi realizada em três etapas: carregamento do módulo, verificação do sistema e teste funcional de ponta a ponta.
 
-## 4.1 Carregamento do Módulo (Logcat)
+### 4.1 Carregamento do Módulo (Logcat)
 
 Verificação se o processo principal da HAL encontrou e carregou a biblioteca customizada.
 
@@ -92,7 +92,7 @@ I SensorsMultiHal: Loaded HAL: sensors.airquality.so
 D AirQualitySubHal: Entry Point CHAMADO! Versão reportada: 2
 ```
 
-## 4.2 Registro no SensorService (Dumpsys)
+### 4.2 Registro no SensorService (Dumpsys)
 
 Confirmação de que o Android reconheceu os sensores e os expôs para os aplicativos.
 
@@ -111,7 +111,7 @@ Sensor: Sensor de Particulas PM2.5
   MaxRange: 1000.0
 ```
 
-## 4.3 Teste de Sanidade (Functional Test)
+### 4.3 Teste de Sanidade (Functional Test)
 
 Foi desenvolvida uma ferramenta CLI (`simple_test.cpp`) compilada via NDK para simular um aplicativo consumindo dados.
 
@@ -137,7 +137,7 @@ Vendor: Projeto AirStation (ESP32)
 SUCESSO: Recebemos leituras do hardware!
 ```
 
-# 5. Desafios e Soluções
+## 5. Desafios e Soluções
 
 Desafio                 | Solução Aplicada
 ----------------------- | --------------------------
@@ -145,7 +145,7 @@ Desafio                 | Solução Aplicada
 **Sincronia Serial**    | Implementação de **Active Polling** na thread de leitura. A HAL envia `GET DATA` e aguarda resposta, evitando buffers desatualizados.
 **Build System**        | Ajuste no `device.mk` para incluir `libjsoncpp` no `/vendor/lib64`, resolvendo erros de linkagem em tempo de execução (`dlopen failed`).
 
-# 6. Conclusões da Task
+## 6. Conclusões da Task
 
 A **Task 4** foi concluída com sucesso. O Moto G100 agora possui uma camada de abstração funcional que traduz a comunicação física (USB/Serial) em eventos de alto nível do Android.
 
@@ -154,7 +154,7 @@ A **Task 4** foi concluída com sucesso. O Moto G100 agora possui uma camada de 
 - Integração transparente com sensores nativos (Acelerômetro, Giroscópio, etc.).
 - Estabilidade verificada em testes de longa duração.
 
-# 7. Estado Final
+## 7. Estado Final
 
 Com a conclusão desta task, a **implementação da HAL (Hardware Abstraction Layer) de Sensores (C++)** está finalizada e operacional.
 
