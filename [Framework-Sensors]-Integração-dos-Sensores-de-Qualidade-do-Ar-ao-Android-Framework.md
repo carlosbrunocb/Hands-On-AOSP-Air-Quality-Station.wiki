@@ -103,6 +103,63 @@ E finalmente pode-se realizar a **compilação da HAL** para aplicar as alteraç
 ```bash
 m sensors.airquality libjsoncpp android.hardware.sensors@2.0-service.multihal
 ```
+### Deploy (implantação do framework e hal)
+```bash
+adb root
+adb remount
+```
+
+**A. O Framework (Java)**
+```bash
+adb push out/target/product/nio/system/framework/framework.jar /system/framework/
+```
+
+**B. As Bibliotecas (C++ HAL e JSON)**
+```bash
+adb push out/target/product/nio/vendor/bin/hw/android.hardware.sensors@2.0-service.multihal /vendor/bin/hw/
+adb push out/target/product/nio/vendor/lib64/hw/sensors.airquality.so /vendor/lib64/hw/
+adb push out/target/product/nio/vendor/lib64/libjsoncpp.so /vendor/lib64/
+```
+
+C. Reiniciar o LineageSO para aplicar as mudanças
+```
+adb reboot
+```
+
+## 5. Validação e Testes de Sanidade
+
+Para validar a integração sem depender de um App Java inicialmente, foi desenvolvido um teste nativo em C++ (full_sanity_test.cpp). Este binário roda como um executável de sistema e interage diretamente com o SensorManager nativo.
+
+**Comando de Teste:**
+```bash
+adb shell /data/local/tmp/airquality_full_test
+```
+
+**Resultado Obtido (Log Real)**: Confirmação que o Framework reconheceu os IDs customizados e a HAL entregou os dados corretamente.
+```bash
+=== AirStation: Teste Completo de Sensores (Nativo) ===
+Varrendo 59 sensores do sistema...
+ -> Encontrado: Sensor de Particulas PM2.5 (Type: 65537)
+ -> Encontrado: Sensor de Particulas PM10 (Type: 65538)
+ -> Encontrado: Sensor de Monoxido de Carbono (CO) (Type: 65539)
+ -> Encontrado: Sensor de Gas Inflamavel (LPG) (Type: 65540)
+ -> Encontrado: Termometro Ambiente (DHT) (Type: 13)
+ -> Encontrado: Umidade Relativa (DHT) (Type: 12)
+ -> Encontrado: Air Quality Data Source (Type: 65541)
+
+Ativando 7 sensores...
+
+Aguardando dados... (Pressione Ctrl+C para sair)
+--------------------------------------------------
+[PM 2.5] Valor:  41.90 ug/m3
+[PM 10 ] Valor:  62.80 ug/m3
+[LPG   ] Valor: 247.00 ppm
+[TEMP  ] Valor:  27.40 C
+[UMID  ] Valor:  67.40 %
+[FONTE ] Fonte de Dados: USB (Serial)
+[CO    ] Valor:   0.50 ppm
+```
+
 
 
 
