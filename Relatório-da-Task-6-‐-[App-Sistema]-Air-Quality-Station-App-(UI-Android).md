@@ -252,3 +252,5 @@ D/AirStationApp: Fluxo Completo: CO = 0.5 ppm
 
 A Sprint 1 validou com sucesso a pilha completa de comunicação, desde o hardware externo até a camada de aplicação Android, passando pela HAL customizada. A arquitetura está pronta para receber a implementação da UI (Jetpack Compose) e Banco de Dados (Room) nas próximas sprints.
 
+***
+
