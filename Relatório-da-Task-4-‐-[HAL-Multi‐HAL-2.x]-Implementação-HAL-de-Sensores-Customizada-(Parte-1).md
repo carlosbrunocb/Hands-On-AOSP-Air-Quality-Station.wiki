@@ -1,6 +1,8 @@
 # Implementação da HAL/Multi HAL 2.X de Sensores Customizada
 
-**Status:** ✅ Concluído **Data:** 05/02/2026 **Contexto:** Desenvolvimento da camada de abstração de hardware (HAL) para integrar a estação de qualidade do ar (ESP32) ao framework de sensores do Android 14 (LineageOS 21).
+**Status:** ✅ Concluído <br>
+**Data:** 05/02/2026 <br>
+**Contexto:** Desenvolvimento da camada de abstração de hardware (HAL) para integrar a estação de qualidade do ar (ESP32) ao framework de sensores do Android 14 (LineageOS 21).
 
 ## 1. Objetivo
 
