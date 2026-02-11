@@ -188,4 +188,8 @@ cb-dev@alien-cb:~$ adb logcat -s "AirStationApp" "AirStationHAL"
 ...
 ...
 ```
+<br>
+
+**ANDROID STUDIO (Logcat terminal)** <br>
+<img width="1024" alt="Captura de tela de 2026-02-10 23-53-28" src="https://github.com/user-attachments/assets/ad76228b-e602-4c2a-a0ea-97ef7d490fc4" />
 
