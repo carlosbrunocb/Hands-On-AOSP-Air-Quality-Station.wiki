@@ -149,7 +149,7 @@ data class AirQualityReading(
 ```
 <br>
 
-**LOGCAT Terminal**
+**TERMINAL LINUX (Logcat)**
 ```bash
 cb-dev@alien-cb:~$ adb logcat -s "AirStationApp" "AirStationHAL"
 --------- beginning of main
@@ -190,6 +190,65 @@ cb-dev@alien-cb:~$ adb logcat -s "AirStationApp" "AirStationHAL"
 ```
 <br>
 
-**ANDROID STUDIO (Logcat terminal)** <br>
+**ANDROID STUDIO (Logcat Terminal)**
+
 <img width="1024" alt="Captura de tela de 2026-02-10 23-53-28" src="https://github.com/user-attachments/assets/ad76228b-e602-4c2a-a0ea-97ef7d490fc4" />
+
+### 4. Fluxo de Dados (Sequence Diagram)
+
+O diagrama abaixo ilustra o caminho de um dado desde o evento físico até o Logcat.
+
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/e6dcf22e-f58b-4ab0-9d62-2db6b17b2f3a" />
+
+### 5. Configuração de Ambiente (Build)
+
+Para suportar as tecnologias modernas utilizadas, o arquivo `build.gradle.kts (Module: App)` foi configurado com:
+ - **Compile SDK**: 35 (Android 15) - Necessário para compatibilidade com AndroidX Core 1.15.0.
+ - **Java Version**: 17.
+ - **Kotlin**: 2.0.21.
+ - **Build Features**: Compose ativado.
+
+### 6. Roteiro de Teste e Validação
+
+Em decorrência da limitação de **porta USB única** no dispositivo alvo (Moto G100), onde a porta é usada para comunicação serial com o **ESP32**, o procedimento de teste utiliza **ADB Wireless**.
+
+#### Pré-requisitos
+
+1. Moto G100 e PC na mesma rede Wi-Fi.
+2. ESP32 com firmware simulador carregado.
+
+#### Passo a Passo
+
+1. **Habilitar TCP/IP:**
+   - Conecte o Moto G100 ao PC via cabo USB.
+   - Execute: adb tcpip 5555.
+   - Desconecte o cabo USB.
+
+2. **Configurar Hardware:**
+   - Conecte o ESP32 à porta USB-C do Moto G100 (via OTG).
+   - Verifique se o ESP32 ligou.
+
+3. **Conexão de Debug:**
+   - No PC, execute: `adb connect <IP_DO_CELULAR>:5555`.
+   - Verifique a conexão: `adb devices`.
+
+4. **Execução:**
+   - No Android Studio, selecione o dispositivo Wi-Fi e clique em Run.
+   - Abra a aba **Logcat**.
+   - Filtre pela tag: `AirStationApp`.
+
+#### Resultado Esperado
+O Logcat deve exibir entradas contínuas indicando a recepção, mapeamento e entrega dos dados:
+```bash
+I/AirStationHAL: ✔ Sensor conectado: Air Quality PM2.5 Sensor (ID: 65537)
+I/AirStationHAL: ✔ Sensor conectado: Temperature (ID: 13)
+...
+D/AirStationApp: Fluxo Completo: PM25 = 41.9 µg/m³
+D/AirStationApp: Fluxo Completo: TEMPERATURE = 27.4 °C
+D/AirStationApp: Fluxo Completo: CO = 0.5 ppm
+```
+
+### 7. Conclusão
+
+A Sprint 1 validou com sucesso a pilha completa de comunicação, desde o hardware externo até a camada de aplicação Android, passando pela HAL customizada. A arquitetura está pronta para receber a implementação da UI (Jetpack Compose) e Banco de Dados (Room) nas próximas sprints.
 
