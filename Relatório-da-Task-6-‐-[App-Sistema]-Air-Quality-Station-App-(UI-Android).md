@@ -132,15 +132,24 @@ data class AirQualityReading(
    - Injeta o `AirQualityRepository`.
    - Coleta o fluxo de dados (`collect`).
    - **Nesta Sprint**: Apenas loga os dados recebidos para validação técnica.
-     - Exibi os dados recebidos da HAL no logcat:
+     - Exibi os dados recebidos da HAL no logcat e uma tela (Activity) com a mensagem:
+
+**TELA**
 ```text
-AirStation Sprint 1
-Sensores Ativos.
-Verifique o Logcat (AirStationApp)
+ |-----------------------------------------|
+ |  AirStation Sprint 1                    |
+ |  Sensores Ativos.                       |
+ |  Verifique o Logcat (AirStationApp)     |
+ |                                         |
+ |                                         |
+ |                                         |
+ |                                         |
+ |                                         |
+ |-----------------------------------------|
 ```
+<br>
 
-     - E uma tela (Activity) com a mensagem:
-
+**LOGCAT Terminal**
 ```bash
 cb-dev@alien-cb:~$ adb logcat -s "AirStationApp" "AirStationHAL"
 --------- beginning of main
@@ -176,17 +185,7 @@ cb-dev@alien-cb:~$ adb logcat -s "AirStationApp" "AirStationHAL"
 02-10 22:13:02.308  8120  8120 D AirStationApp: Fluxo Completo: LPG = 177.0 ppm
 02-10 22:13:02.310  8120  8120 D AirStationApp: Fluxo Completo: TEMPERATURE = 25.2 °C
 02-10 22:13:02.311  8120  8120 D AirStationApp: Fluxo Completo: HUMIDITY = 50.4 %
-02-10 22:13:03.308  8120  8120 D AirStationApp: Fluxo Completo: PM25 = 11.4 µg/m³
-02-10 22:13:03.309  8120  8120 D AirStationApp: Fluxo Completo: PM10 = 17.1 µg/m³
-02-10 22:13:03.310  8120  8120 D AirStationApp: Fluxo Completo: LPG = 167.0 ppm
-02-10 22:13:03.311  8120  8120 D AirStationApp: Fluxo Completo: TEMPERATURE = 25.4 °C
-02-10 22:13:03.312  8120  8120 D AirStationApp: Fluxo Completo: HUMIDITY = 50.4 %
-02-10 22:13:04.313  8120  8120 D AirStationApp: Fluxo Completo: PM25 = 14.9 µg/m³
-02-10 22:13:04.314  8120  8120 D AirStationApp: Fluxo Completo: PM10 = 22.4 µg/m³
-02-10 22:13:04.315  8120  8120 D AirStationApp: Fluxo Completo: CO = 1.0 ppm
-02-10 22:13:04.316  8120  8120 D AirStationApp: Fluxo Completo: LPG = 158.0 ppm
-02-10 22:13:04.320  8120  8120 D AirStationApp: Fluxo Completo: TEMPERATURE = 24.2 °C
-02-10 22:13:04.320  8120  8120 D AirStationApp: Fluxo Completo: HUMIDITY = 51.5 %
-
+...
+...
 ```
 
