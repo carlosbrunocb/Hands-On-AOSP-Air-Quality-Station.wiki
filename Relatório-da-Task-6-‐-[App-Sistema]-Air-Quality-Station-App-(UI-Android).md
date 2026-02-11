@@ -15,7 +15,7 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 - [X] Criar `SystemSensorDataSource` (Ouve o SensorManager).
 - [X] **Entregável**: App abre e mostra no Logcat: "Leitura recebida: PM2.5 = 22.0".
 
-### Sprint 2: Domínio e UI de Monitoramento (Dashboard)
+### Sprint 2: Interface de Usuário e Visualização de Dados (Dashboard)
 
 **Objetivo**: Transformar dados brutos em objetos úteis e exibir na tela.
 - [X] Criar Modelos de Domínio (`AirQualityReading`, Enum `QualityStatus`).
@@ -63,11 +63,11 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 O objetivo desta sprint foi estabelecer a fundação arquitetural do aplicativo **AirQualityStation**, seguindo os princípios de **Clean Architecture** e **MVVM**. A meta funcional principal foi **conectar o aplicativo à camada de abstração de hardware (HAL) customizada**, lendo sensores padrão (Temperatura, Umidade) e sensores proprietários (PM2.5, PM10, CO, LPG) definidos na Task 5.
 
 **Entregáveis**
-- Estrutura de pastas escalável (Data, Domain, UI, DI).
-- Configuração do Dagger Hilt para Injeção de Dependência.
-- Implementação da camada de dados (`DataSource`) capaz de escutar IDs de sensores customizados (ex: 65537).
-- Conversão de dados brutos (`SensorEvent`) para modelos de domínio (`AirQualityReading`).
-- Validação do fluxo de dados via Logcat.
+- [x] Estrutura de pastas escalável (Data, Domain, UI, DI).
+- [x] Configuração do Dagger Hilt para Injeção de Dependência.
+- [x] Implementação da camada de dados (`DataSource`) capaz de escutar IDs de sensores customizados (ex: 65537).
+- [x] Conversão de dados brutos (`SensorEvent`) para modelos de domínio (`AirQualityReading`).
+- [x] Validação do fluxo de dados via Logcat.
 
 ### 2. Arquitetura do Sistema
 
@@ -255,4 +255,68 @@ D/AirStationApp: Fluxo Completo: CO = 0.5 ppm
 A Sprint 1 validou com sucesso a pilha completa de comunicação, desde o hardware externo até a camada de aplicação Android, passando pela HAL customizada. A arquitetura está pronta para receber a implementação da UI (Jetpack Compose) e Banco de Dados (Room) nas próximas sprints.
 
 ***
+
+## Sprint 2: Interface de Usuário e Visualização de Dados (Dashboard)
+
+**Status**: ✅ Concluído <br>
+**Data**: 11/02/2026 <br>
+**Foco**: UI com Jetpack Compose, Gerenciamento de Estado (MVVM), Lógica de Cores e UX.
+
+***
+
+### 1. Visão Geral
+
+O objetivo desta sprint foi transformar o fluxo de dados brutos (implementado na Sprint 1) em uma interface gráfica (GUI) intuitiva e reativa. O foco foi a experiência do usuário (UX), permitindo a leitura instantânea da qualidade do ar através de feedback visual semântico (cores de alerta).
+
+**Entregáveis:**
+- [x] Implementação da camada de UI com **Jetpack Compose**.
+- [x] Criação de lógica de estado (`State Management`) com `StateFlow`.
+- [x] Desenvolvimento da lógica de classificação de risco (Bom, Moderado, Crítico).
+- [x] Criação de componentes visuais reutilizáveis (`SensorCard`).
+
+### 2. Arquitetura da Solução (MVVM + Clean Arch)
+
+A aplicação mantém o padrão **Clean + MVVM** (Model-View-ViewModel), estendendo a camada de apresentação (`ui`) para suportar o ciclo de vida do Android e renderização declarativa.. Nesta sprint, o foco foi conectar a ViewModel à View de forma reativa.
+
+<img width="1256" alt="image" src="https://github.com/user-attachments/assets/728fbef5-c72c-48f4-a0ca-0aa34729bf36" />
+
+1. **Hardware/HAL:** A origem dos dados. Envia eventos brutos do sistema (`SensorEvent`) provenientes do driver físico para a camada de dados.
+2. **Repository:** Atua como mediador. Recebe os eventos do sistema e converte-os num fluxo reativo e estruturado (`Flow`) de objetos de domínio.
+3. **DashboardViewModel:** A lógica da apresentação. Consome o fluxo do repositório e executa a Lógica de UI (subgrafo), calculando a cor e o status de risco (Bom/Crítico) para cada leitura.
+4. **UI State:** O resultado do processamento. É um mapa imutável exposto via `StateFlow` que armazena o último estado válido (Valor + Status) de todos os sensores.
+5. **DashboardScreen (UI):** A camada de visualização. Observa as alterações no StateFlow e renderiza os componentes gráficos (`SensorCard`) para o Utilizador Final.
+
+###  3. Detalhamento dos Componentes Implementados
+
+Abaixo, a descrição da responsabilidade de cada arquivo criado ou modificado nesta etapa (Sprint).
+
+#### 3.1. Camada de Domínio (`domain/model`)
+
+**`SensorStatus.kt`**
+
+Arquivo responsável pela **Regra de Negócio** da classificação da qualidade do ar. Ele não depende de frameworks Android, apenas lógica pura.
+ - **Enum** `QualityLevel`: Define os estados possíveis: `GOOD` (Verde), `MODERATE` (Amarelo), `CRITICAL` (Vermelho).
+ - **Object** `AirQualityStandard`: Contém a função `getStatus(type, value)` que compara o valor lido com as tabelas de referência (OMS/EPA) para determinar o nível de perigo.
+
+#### 3.2. Camada de Interface (`ui`)
+
+**`components/SensorCard.kt`**
+
+Componente visual (Widget) reutilizável.
+ - **Função**: Renderizar um cartão individual para um sensor.
+ - **Interação**: Recebe um AirQualityReading, calcula a cor de fundo dinamicamente e exibe o ícone, nome, valor e unidade.
+ - **Design**: Utiliza `Material3` com cantos arredondados e opacidade dinâmica para indicar o status.
+
+**`dashboard/DashboardViewModel.kt`**
+
+A lógica de negócio da tela.
+ - **Responsabilidade**: Assinar o fluxo de dados do Repositório (Sprint 1) e converter para um estado que a UI consiga ler (StateFlow).
+ - **Estrutura de Dados**: Mantém um `Map<SensorType, AirQualityReading>`. Isso garante que, ao receber um novo valor de PM2.5, o valor antigo seja substituído, mas os valores de CO e Temperatura sejam preservados na tela.
+
+**`dashboard/DashboardScreen.kt`**
+
+A tela principal do aplicativo.
+ - **Responsabilidade**: Organizar o layout.
+ - **Funcionamento**: Observa o `viewModel.uiState`. Usa uma `LazyColumn` (lista de rolagem eficiente) para empilhar os SensorCards. Define a ordem de prioridade de exibição dos sensores.
+
 
