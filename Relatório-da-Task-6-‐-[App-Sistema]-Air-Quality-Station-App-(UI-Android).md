@@ -48,6 +48,8 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 - [X] Compilar junto com a ROM (`m AirQualityStation`).
 - [X] **Entregável**: App instalado como sistema, sem opção de desinstalar.
 
+***
+
 ## Sprint 1: Infraestrutura e Integração com HAL
 
 **Status**: ✅ Concluído <br>
