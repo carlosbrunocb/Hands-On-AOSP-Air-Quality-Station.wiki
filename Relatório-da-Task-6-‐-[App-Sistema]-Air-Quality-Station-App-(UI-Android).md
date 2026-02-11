@@ -6,7 +6,7 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 
 ##  📅 Planejamento de Sprints (Roadmap)
 
-### Sprint 1: Infraestrutura e "Hello Sensor"
+### Sprint 1: Infraestrutura e Integração com HAL
 
 **Objetivo**: Configurar o projeto, Injeção de Dependência (Hilt) e ler os dados brutos da HAL no Logcat.
 - [X] Configurar `build.gradle` (Compose, Hilt, Coroutines).
@@ -47,4 +47,30 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 - [X] Ajustar `AndroidManifest.xml` (permissões privileged).
 - [X] Compilar junto com a ROM (`m AirQualityStation`).
 - [X] **Entregável**: App instalado como sistema, sem opção de desinstalar.
+
+## Sprint 1: Infraestrutura e Integração com HAL
+
+**Status**: ✅ Concluído <br>
+**Data**: 10/02/2026 <br>
+**Foco**: Arquitetura Clean, Configuração de Injeção de Dependência (Hilt) e Leitura de Sensores Customizados.
+
+***
+
+### 1. Visão Geral
+
+O objetivo desta sprint foi estabelecer a fundação arquitetural do aplicativo **AirQualityStation**, seguindo os princípios de **Clean Architecture** e **MVVM**. A meta funcional principal foi **conectar o aplicativo à camada de abstração de hardware (HAL) customizada**, lendo sensores padrão (Temperatura, Umidade) e sensores proprietários (PM2.5, PM10, CO, LPG) definidos na Task 5.
+
+**Entregáveis**
+- Estrutura de pastas escalável (Data, Domain, UI, DI).
+- Configuração do Dagger Hilt para Injeção de Dependência.
+- Implementação da camada de dados (`DataSource`) capaz de escutar IDs de sensores customizados (ex: 65537).
+- Conversão de dados brutos (`SensorEvent`) para modelos de domínio (`AirQualityReading`).
+- Validação do fluxo de dados via Logcat.
+
+### 2. Arquitetura do Sistema
+
+O projeto segue a arquitetura em camadas unidirecional.
+
+<img height="512" alt="image" src="https://github.com/user-attachments/assets/055fe149-4109-471f-8bba-6530c1dfa75c" />
+
 
