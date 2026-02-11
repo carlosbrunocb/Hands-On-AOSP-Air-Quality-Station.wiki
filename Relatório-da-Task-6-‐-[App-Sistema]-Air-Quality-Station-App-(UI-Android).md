@@ -319,4 +319,63 @@ A tela principal do aplicativo.
  - **Responsabilidade**: Organizar o layout.
  - **Funcionamento**: Observa o `viewModel.uiState`. Usa uma `LazyColumn` (lista de rolagem eficiente) para empilhar os SensorCards. Define a ordem de prioridade de exibição dos sensores.
 
+#### 4. Lógica de Classificação (Thresholds)
+
+A tabela abaixo documenta os limiares configurados no `SensorStatus.kt` para determinar a cor dos cards (feedback visual), baseados em aproximações de normas ambientais (EPA/WHO).
+
+Sensor    | Unidade | 🟢 Bom (Good) | 🟡 Moderado (Moderate) | 🔴 Crítico (Critical)
+--------- | ------- | ------------- | ---------------------- | --
+PM 2.5    | µg/m³   | 0 - 25        | 25.1 - 50              | > 50
+PM 10     | µg/m³   | 0 - 50        | 50.1 - 100             | > 100
+CO        | ppm     | 0 - 9         | 9.1 - 35               | > 35
+LPG       | ppm     | 0 - 500       | 501 - 1000             | > 1000
+Temp/Umid | -       | Sempre Verde  | -                      | -
+
+#### 5. Hierarquia de Classes e Arquivos
+```plaintext
+com.airstation.app
+├── domain
+│   └── model
+│       └── SensorStatus.kt       (NOVO: Lógica de Cores/Risco)
+└── ui
+    ├── MainActivity.kt           (MODIFICADO: Inicia DashboardScreen)
+    ├── components
+    │   └── SensorCard.kt         (NOVO: UI do Card Individual)
+    └── dashboard
+        ├── DashboardScreen.kt    (NOVO: Tela Principal / Lista)
+        └── DashboardViewModel.kt (MODIFICADO: Gerencia o StateFlow)
+```
+
+#### 6. Resultados da Entrega
+
+Ao final desta sprint, o sistema entrega:
+1. **Dashboard em Tempo Real**: Uma lista de cards que se atualiza automaticamente sem necessidade de "**_pull-to-refresh_**".
+2. **Feedback Visual Imediato**: O usuário identifica perigo (cor vermelha) instantaneamente.
+3. **Persistência de Estado em Memória**: Se o sensor de temperatura envia dados a cada 1s e o de CO a cada 10s, a tela mantém o último valor de CO visível enquanto atualiza a temperatura.
+
+#### 7. Roteiro de Testes (QA)
+
+Para validar a entrega, foi executado o seguinte roteiro:
+
+**Teste A: Renderização Inicial**
+1. Inicie o aplicativo.
+2. **Resultado Esperado**: A tela deve carregar com o título "**_Air Quality Station_**" e exibir cards vazios ou aguardando dados (dependendo da velocidade da HAL).
+
+**Teste B: Atualização de Dados**
+1. Gere estímulos nos sensores (ex: soprar no sensor de umidade/temperatura ou aproximar álcool/gás do sensor de LPG).
+2. **Resultado Esperado**: Os números na tela devem mudar em tempo real.
+
+**Teste C: Validação de Cores (Thresholds)**<br>
+Este teste pode exigir simulação via HAL se o ambiente estiver limpo.
+1. **Cenário**: O valor de PM2.5 sobe para 60 µg/m³.
+2. **Resultado**: O card de PM2.5 deve mudar o fundo e a badge para **Vermelho (Critical)**.
+3. **Cenário**: O valor cai para 10 µg/m³.
+4. **Resultado**: O card volta para **Verde (Bom)**.
+
+#### 7. Conclusão da Sprint
+
+A Sprint 2 entregou com sucesso a camada de apresentação. O sistema agora é capaz de ler dados do hardware customizado e apresentá-los de forma amigável ao usuário final, cumprindo o requisito funcional de "**Monitoramento Visual em Tempo Real**".
+
+***
+
 
