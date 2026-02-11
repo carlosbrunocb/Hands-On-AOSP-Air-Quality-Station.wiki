@@ -1,9 +1,7 @@
 # [Task 3] Comunicação Serial USB e Preparação da HAL
 
-**Status:** ✅ Concluído
-
-**Data:** 28/01/2026
-
+**Status:** ✅ Concluído <br>
+**Data:** 28/01/2026 <br>
 **Contexto:** Implementação da camada física e de protocolo para a estação de monitoramento de qualidade do ar baseada em AOSP/LineageOS.
 
 ## 1. Objetivo
