@@ -73,4 +73,54 @@ O projeto segue a arquitetura em camadas unidirecional.
 
 <img height="512" alt="image" src="https://github.com/user-attachments/assets/055fe149-4109-471f-8bba-6530c1dfa75c" />
 
+### 3. Detalhamento da Implementação
+#### 3.1. Estrutura de Pacotes
 
+A organização física dos arquivos reflete a separação lógica:
+```plaintext
+com.airstation.app
+├── AirstationApp.kt           # Entry point do Hilt
+├── data                       # Implementações concretas
+│   ├── mapper                 # Conversores de dados
+│   ├── repository             # Implementação da lógica de repositório
+│   └── source                 # Acesso direto à API do Android/Hardware
+├── di                         # Módulos de Injeção de Dependência
+├── domain                     # Regras de negócio puras (Kotlin puro)
+│   ├── model                  # Data classes (POJOs)
+│   └── repository             # Interfaces (Contratos)
+└── ui                         # Interface com o usuário (Compose/ViewModels)
+    └── dashboard
+```
+
+#### 3.2. Componentes Desenvolvidos
+
+**A. Camada de Dados (`data`)**
+
+Responsável por saber **COMO** buscar os dados (neste caso, via `SensorManager`).
+- `source/SensorConfig.kt`: Arquivo estático que mapeia os IDs numéricos definidos na HAL (C++) para constantes no Kotlin.
+  - Ex.: `TYPE_PM25 = 65537`
+- **source/SystemSensorDataSource.kt**:
+  - Usa a API nativa `SensorManager`.
+  - Registra um `SensorEventListener` para os IDs listados no `SensorConfig`.
+  - Emite dados via `Flow<SensorEvent>` (Coroutines).
+  - Gerencia o ciclo de vida (registra ao iniciar, desregistra ao fechar).
+- mapper/SensorMapper.kt:
+  - Transforma o **objeto de baixo nível do framework Android** (`SensorEvent`) em um **objeto de domínio** (`AirQualityReading`) estruturado para uso interno.
+  - Resolve unidades de medida (ex: converte tipo 13 para "°C").
+- `repository/AirQualityRepositoryImpl.kt`:
+  - Orquestra a chamada ao DataSource e aplica o Mapper.
+
+**B. Camada de Domínio (`domain`)**
+
+Responsável por definir **O QUE** são os dados, independente de ser Android ou iOS.
+ - `model/AirQualityReading.kt`: Uma `data class` simples.
+```kt
+data class AirQualityReading(
+    val type: SensorType,
+    val value: Float,
+    val unit: String,
+    val timestamp: Long = System.currentTimeMillis()
+)
+```
+
+    repository/AirQualityRepository.kt: Interface que define o contrato. O resto do app só conhece essa interface, nunca a implementação.
