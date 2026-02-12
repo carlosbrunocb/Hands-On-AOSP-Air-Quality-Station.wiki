@@ -532,3 +532,91 @@ A arquitetura **MVVM + Clean Architecture** provou-se robusta: a introdução do
 - **✅ Performance:** O uso de **_Throttling_** (gravação a cada 5s) impede o travamento do banco de dados e superaquecimento do dispositivo.
 - **✅ UX Profissional:** A nova interface com Dashboard em blocos e gráficos interativos eleva o nível de usabilidade do produto.
 
+***
+
+## 📘 Sprint 4: Monitoramento em Segundo Plano e Sistema de Alertas
+
+**Status**: ✅ Concluído <br>
+**Data**: 12/02/2026 <br>
+**Foco**: Background Tasks (`WorkManager`), Notificações Críticas (`Heads-up`) e UX de Segurança.
+
+***
+
+### 1. Visão Geral
+
+O objetivo desta sprint foi transformar o AirQualityStation de uma ferramenta passiva (que requer abertura manual) em um sistema de segurança ativo. Implementamos um mecanismo de monitoramento contínuo que opera independentemente da interface do usuário (UI), garantindo que níveis perigosos de poluição (PM2.5) sejam notificados imediatamente, mesmo com o dispositivo bloqueado.
+
+### 2. Arquitetura da Solução
+
+A solução baseia-se na integração de três componentes principais da arquitetura Android moderna:
+1. **WorkManager**: Para agendamento robusto e eficiente de tarefas periódicas.
+2. **NotificationManager**: Para comunicação prioritária com o usuário.
+3. **Repository Pattern**: Reutilização da lógica de acesso a dados existente (Clean Architecture).
+
+**Diagrama de Fluxo de Dados**
+
+O fluxo de execução segue a seguinte lógica:
+1. O Sistema Operacional acorda o App (via WorkManager).
+2. O Worker consulta as preferências do usuário (se notificações estão ativas).
+3. O Worker coleta dados do sensor via `Repository`.
+4. Se `Valor > Limite`, o `NotificationHelper` dispara o alerta visual/sonoro.
+
+### 3. Hierarquia de Arquivos e Modificações
+
+Abaixo, a estrutura de arquivos impactada nesta sprint, detalhando o que foi novo e o que foi alterado.
+```plaintext
+app/src/main/java/com/airstation/app/
+├── service/
+│   ├── NotificationHelper.kt  (✨ Novo)
+│   └── AirStationHAL.kt       (📚 Leitura)
+├── worker/
+│   └── AirQualityWorker.kt    (✨ Novo)
+├── ui/
+│   └── MainActivity.kt        (✏️ Modificado)
+└── AirQualityApplication.kt   (✏️ Modificado - Hilt Config)
+```
+
+### 4. Detalhamento Técnico dos Componentes
+
+#### A. `AirQualityWorker.kt` (O Agendador)**
+**Responsabilidade**: Executar lógica de negócios em segundo plano de forma periódica, respeitando as restrições de bateria do Android (Doze Mode).
+
+**Funcionamento:**
+- **Injeção de Dependência**: Utiliza `@HiltWorker` para injetar o `AirQualityRepository` e `UserPreferencesRepository`.
+- **Lógica de Decisão:**
+  1. Verifica `preferencesRepository.notificationsEnabled`. Se `false`, encerra.
+  2. Executa leitura do sensor com `withTimeoutOrNull(5000)` para evitar travamentos (Wakelocks infinitos).
+  3. Compara o valor lido com `preferencesRepository.pm25Threshold`.
+
+- Resultado: Retorna Result.success() se completou ou Result.retry() se houve falha de sensor.
+
+#### B. NotificationHelper.kt (O Comunicador)
+
+**Responsabilidade**: Gerenciar canais de notificação e exibir alertas visuais/sonoros.
+
+**Funcionamento:**
+ - **Canais (Channels)**: Cria o canal `air_quality_alert_channel_high` com `IMPORTANCE_HIGH`. Isso é crucial para que a notificação apareça como "Heads-up" (pop-up sobre a tela).
+ - **Compatibilidade**: Implementa verificações de versão do Android (SDK O+ para canais, SDK Tiramisu+ para permissões).
+ - **Configuração de Alerta**: Define vibração, som de alarme e ícone de prioridade máxima.
+
+#### C. `MainActivity.kt` (O Gatilho)
+
+**Responsabilidade**: Iniciar o agendamento do Worker quando o app é aberto pela primeira vez.
+
+**Implementações:**
+ - Adicionado método `setupPeriodicWork()`.
+ - Configura o `PeriodicWorkRequest` para rodar a cada 15 minutos (tempo mínimo permitido pelo Android).
+ - Utiliza `ExistingPeriodicWorkPolicy.KEEP` para evitar duplicar tarefas se o usuário abrir o app várias vezes.
+
+### 5. Entregas da Sprint
+
+Artefato                    | Descrição                                               | Resultado Esperado
+--------------------------- | ------------------------------------------------------- | ---------------------------------------------
+Worker de Monitoramento     | Classe Kotlin (CoroutineWorker) que roda em background. | O app deve logar "👷 Worker Iniciado" no Logcat mesmo fechado.
+Sistema de Notificações     | Helper class para disparar alertas.                     | O celular deve vibrar e mostrar pop-up vermelho em caso de perigo.
+Integração com Preferências | Conexão do Worker com o DataStore.                      | O usuário pode ligar/desligar o monitoramento via Configurações.
+Permissões Android 13       | Lógica de POST_NOTIFICATIONS.                           | O app não deve crashar em Android 13+ se a permissão for negada.
+
+
+
+
