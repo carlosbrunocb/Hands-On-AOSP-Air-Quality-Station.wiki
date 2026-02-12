@@ -462,5 +462,73 @@ Como o dado sai do sensor e chega ao banco de dados.<br>
 Como o gráfico obtém os dados de forma reativa. <br>
 <img width="1000" alt="image" src="https://github.com/user-attachments/assets/c9d698f4-0c7a-48b9-9d4b-587aea7decb2" />
 
+### 5. Entregas da Sprint (_Definition of Done_)
 
+O que foi efetivamente entregue e está funcional nesta versão:
+1. **Navegação Principal:**
+   - Barra inferior com 3 abas: **_Dashboard_**, **_Sensores_**, **_Histórico_**.
+2. **Dashboard Moderno:**
+   - Cards coloridos indicando status (Amarelo/Moderado, Verde/Bom).
+   - Exibição consolidada de Ambiente e Ar.
+3. **Persistência:**
+   - O App mantém os dados salvos mesmo após ser fechado e reaberto.
+   - Banco de dados local (**`air_station_db`**) configurado.
+4. **Gráficos:**
+   - Gráfico de linha funcional na aba Histórico.
+   - Filtro por tipo de sensor (PM2.5, Temperatura, CO, etc.).
+   - Eixo X (Tempo) e Eixo Y (Valor) dinâmicos.
+
+### 6. Roteiro de Testes (QA)
+
+Para validar a entrega, execute os passos abaixo no emulador ou dispositivo físico.
+
+**✅ Teste 1: Coleta e Visualização em Tempo Real**
+1. Abra o App na aba **Dashboard**.
+2. Verifique se os números de PM2.5 e Temperatura estão mudando.
+3. **Resultado Esperado:** Os valores devem atualizar instantaneamente conforme o sensor emite dados.
+
+**✅ Teste 2: Persistência (Regra dos 5s)**
+1. Mantenha o app aberto por **20 segundos**.
+2. Vá para a aba **Histórico**.
+3. **Resultado Esperado:** O gráfico deve mostrar aproximadamente 4 a 5 pontos (20s / 5s = 4 leituras). Se houvesse 1 ponto por milissegundo, o gráfico estaria ilegível.
+
+**✅ Teste 3: Troca de Contexto de Gráfico**
+1. Na aba **Histórico**, o padrão é PM2.5.
+2. Clique na aba superior "Temperatura".
+3. **Resultado Esperado:** O gráfico deve limpar e redesenhar a linha correspondente à temperatura (geralmente mais estável/reta).
+
+**✅ Teste 4: Persistência Pós-Reboot**
+1. Feche o App completamente (mate o processo).
+2. Abra o App novamente.
+3. Vá direto para **Histórico**.
+4. **Resultado Esperado:** Os dados coletados na sessão anterior devem aparecer no gráfico imediatamente (recuperados do banco SQLite).
+
+### 7. Dependências Adicionadas (Build.gradle)
+```ks
+// Room (Banco de Dados)
+implementation("androidx.room:room-runtime:2.6.1")
+implementation("androidx.room:room-ktx:2.6.1")
+ksp("androidx.room:room-compiler:2.6.1")
+
+// Vico (Gráficos)
+implementation("com.patrykandpatrick.vico:compose:1.13.0")
+implementation("com.patrykandpatrick.vico:compose-m3:1.13.0")
+implementation("com.patrykandpatrick.vico:core:1.13.0")
+
+// Ícones Estendidos
+implementation("androidx.compose.material:material-icons-extended:1.6.0")
+```
+
+### 8. Conclusão
+
+A **Sprint 3** representou a transformação do aplicativo de um simples "leitor de sensores em tempo real" para uma verdadeira **Estação de Monitoramento**.
+
+Com a implementação da persistência local (**Room**) e da visualização histórica (**Vico**), o sistema agora oferece valor a longo prazo para o usuário, permitindo a análise de tendências de qualidade do ar e variações de temperatura. 
+
+A arquitetura **MVVM + Clean Architecture** provou-se robusta: a introdução do banco de dados e dos casos de uso de salvamento (`SaveReadingUseCase`) não impactou a lógica da UI, mantendo o código desacoplado e testável.
+
+**O que foi alcançando:**
+- **✅ Robustez:** O App não perde dados se for fechado ou reiniciado.
+- **✅ Performance:** O uso de **_Throttling_** (gravação a cada 5s) impede o travamento do banco de dados e superaquecimento do dispositivo.
+- **✅ UX Profissional:** A nova interface com Dashboard em blocos e gráficos interativos eleva o nível de usabilidade do produto.
 
