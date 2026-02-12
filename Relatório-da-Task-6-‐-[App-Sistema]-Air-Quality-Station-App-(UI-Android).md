@@ -24,7 +24,7 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 - [X] Criar UI em Compose: Cards de Sensores (PM2.5, Temperatura, etc.).
 - [X] **Entregável**: Tela com valores atualizando em tempo real e cores mudando conforme o status.
 
-### Sprint 3: Persistência de Dados (Histórico)
+### Sprint 3: Persistência de Dados e Histórico Visual
 
 **Objetivo**: Salvar leituras para gerar gráficos.
 - [X] Configurar Room Database (`AppDatabase`, `ReadingDao`, `ReadingEntity`).
