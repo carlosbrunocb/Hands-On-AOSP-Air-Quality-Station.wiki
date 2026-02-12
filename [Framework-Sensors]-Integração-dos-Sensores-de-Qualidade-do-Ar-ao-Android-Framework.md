@@ -118,7 +118,7 @@ O Android 14 introduziu a política **"Trunk Stable"**, exigindo que todas as no
 
 ### Solução Adotada: Atualização da Baseline
 
-Foi decidido não implementar a infraestrutura complexa de flags do Google, pois trata-se de um projeto acadêmico/protótipo. Dessa forma, adotamos a solução sugerida pelo próprio erro: adicionar as novas APIs à lista`Sensor.java``Sensor.java` de "exceções permitidas" (baseline).
+Foi decidido não implementar a infraestrutura complexa de flags do Google, pois trata-se de um projeto acadêmico/protótipo. Dessa forma, adotamos a solução sugerida pelo próprio erro: adicionar as novas APIs à lista`Sensor.java` de "exceções permitidas" (baseline).
 
 Por que?
 - **Código Limpo**: Mantém o `Sensor.java` limpo, sem precisar adicionar anotações `@SuppressLint("UnflaggedApi")` em cada linha.
