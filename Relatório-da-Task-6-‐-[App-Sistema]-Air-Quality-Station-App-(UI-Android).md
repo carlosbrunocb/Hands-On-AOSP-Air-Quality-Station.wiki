@@ -256,7 +256,7 @@ A Sprint 1 validou com sucesso a pilha completa de comunicação, desde o hardwa
 
 ***
 
-## Sprint 2: Interface de Usuário e Visualização de Dados (Dashboard)
+## 📘 Sprint 2: Interface de Usuário e Visualização de Dados (Dashboard)
 
 **Status**: ✅ Concluído <br>
 **Data**: 11/02/2026 <br>
@@ -377,5 +377,90 @@ Este teste pode exigir simulação via HAL se o ambiente estiver limpo.
 A Sprint 2 entregou com sucesso a camada de apresentação. O sistema agora é capaz de ler dados do hardware customizado e apresentá-los de forma amigável ao usuário final, cumprindo o requisito funcional de "**Monitoramento Visual em Tempo Real**".
 
 ***
+
+## 📘 Sprint 3: Persistência de Dados e Histórico Visual
+
+**Status**: ✅ Concluído <br>
+**Data**: 12/02/2026 <br>
+**Foco**: Persistência Local (Room), Gráficos (Vico) e UI Profissional.
+
+***
+
+### 1. Visão Geral
+
+Nesta etapa, o foco do desenvolvimento migrou de apenas "**ler dados em tempo real**" para "**armazenar e analisar dados**". Implementamos um banco de dados **local SQLite (via Room)** para salvar leituras periodicamente e **criamos uma tela de histórico** capaz de renderizar gráficos de linha para análise de tendências (PM2.5, Temperatura, etc.). Além disso, a **interface do usuário (UI) recebeu uma reformulação completa baseada em blocos e navegação por abas**.
+
+### 2. Arquitetura e Hierarquia de Arquivos
+
+Abaixo, a lista dos principais arquivos criados ou modificados nesta sprint, organizados por camada da **_Clean Architecture_**.
+
+<img height="400" alt="image" src="https://github.com/user-attachments/assets/2f3c0bc0-a430-4e92-a444-37a0a61a5fc3" />
+
+
+**📂 Estrutura de Diretórios Modificada**
+```plaintext
+app/src/main/java/com/airstation/app/
+├── data/
+│   ├── local/
+│   │   ├── AppDatabase.kt       (🆕 Configuração do Banco de Dados)
+│   │   ├── ReadingDao.kt        (🆕 Interface de acesso aos dados - CRUD)
+│   │   └── entity/
+│   │       └── AirReadingEntity.kt (🆕 Tabela 'readings')
+│   ├── repository/
+│   │   └── AirQualityRepositoryImpl.kt (🔄 Atualizado: Salvar e Ler Histórico)
+├── domain/
+│   ├── model/
+│   │   └── AirQualityReading.kt
+│   ├── repository/
+│   │   └── AirQualityRepository.kt (🔄 Novas assinaturas: saveReading, getHistory)
+│   └── usecase/
+│       └── SaveReadingUseCase.kt (🆕 Lógica de Throttling - salvar a cada 5s)
+├── di/
+│   └── AppModule.kt (🔄 Injeção do Room Database e DAO)
+└── ui/
+    ├── MainActivity.kt (🔄 Adição de Bottom Navigation Bar)
+    ├── dashboard/
+    │   ├── DashboardScreen.kt (🔄 Layout em Cards/Blocos)
+    │   └── DashboardViewModel.kt (🔄 Gestão de Estado Híbrido: Realtime + Histórico)
+    ├── history/
+    │   └── HistoryScreen.kt (🆕 Tela com Gráfico Vico)
+    └── sensors/
+        └── SensorsScreen.kt (🆕 Lista detalhada de sensores)
+```
+
+### 3. Detalhamento Técnico
+
+#### 3.1. Persistência de Dados (Room Database)
+
+Para garantir que os dados não sejam perdidos ao fechar o app, utilizamos a biblioteca Room.
+- **Entidade (`AirReadingEntity`):** Representa a tabela `readings`. Armazena o tipo do sensor (`Enum`), o valor (`Float`) e o timestamp (`Long`).
+- **DAO (`ReadingDao`):** Contém as queries SQL abstraídas.
+  - `insertReading()`: Inserção assíncrona.
+  - `getReadingsBySensor()`: Retorna um `Flow<List>` filtrado por tipo e janela de tempo (ex: últimos 10 min).
+
+#### 3.2. Regra de Negócio (Use Case)
+
+Para evitar "inundar" o banco de dados com leituras a cada milissegundo (já que o sensor é rápido), foi criado o `SaveReadingUseCase`.
+ - **Responsabilidade**: Atua como um filtro (Throttle).
+ - **Lógica**: Só permite salvar uma leitura do mesmo sensor se passarem **5 segundos** desde a última gravação.
+
+#### 3.3. Visualização Gráfica (Vico)
+
+Utilizamos a biblioteca **Vico** para plotar os gráficos.
+ - **O gráfico é reativo**: Assim que uma nova leitura entra no banco, o `Flow` do Room notifica a UI, e o gráfico se atualiza automaticamente.
+ - **Tratamento de erro**: Se houver menos de 2 pontos de dados, exibimos um estado de "**Coletando dados...**" para evitar crashes visuais.
+
+#### 4. Diagramas de Implementação
+
+**🔄 Fluxo de Dados: Leitura e Salvamento**
+
+Como o dado sai do sensor e chega ao banco de dados.<br>
+<img height="512" alt="image" src="https://github.com/user-attachments/assets/bf3399f6-a907-481c-9f3e-efa57bc5bf35" />
+
+**📊 Fluxo de Dados: Exibição do Histórico**
+
+Como o gráfico obtém os dados de forma reativa. <br>
+<img width="1000" alt="image" src="https://github.com/user-attachments/assets/c9d698f4-0c7a-48b9-9d4b-587aea7decb2" />
+
 
 
