@@ -561,6 +561,8 @@ O fluxo de execução segue a seguinte lógica:
 3. O Worker coleta dados do sensor via `Repository`.
 4. Se `Valor > Limite`, o `NotificationHelper` dispara o alerta visual/sonoro.
 
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/a8cb99d1-4e90-40ef-b7dd-df1633dd1f8c" />
+
 ### 3. Hierarquia de Arquivos e Modificações
 
 Abaixo, a estrutura de arquivos impactada nesta sprint, detalhando o que foi novo e o que foi alterado.
