@@ -617,6 +617,36 @@ Sistema de Notificações     | Helper class para disparar alertas.             
 Integração com Preferências | Conexão do Worker com o DataStore.                      | O usuário pode ligar/desligar o monitoramento via Configurações.
 Permissões Android 13       | Lógica de POST_NOTIFICATIONS.                           | O app não deve crashar em Android 13+ se a permissão for negada.
 
+### 6. Roteiro de Testes (QA)
 
+Para validar a implementação, utilizamos testes manuais forçados via ADB, já que esperar o intervalo de 15 minutos do WorkManager é inviável para desenvolvimento.
 
+**Cenário 1: Disparo de Notificação (Simulação de Perigo)**
+
+**Pré-condição**: App instalado, limite de alerta definido baixo (ex: 10.0), sensor simulando valor alto (ex: 35.0).
+1. Abra o terminal/Logcat no Android Studio.
+2. Feche o aplicativo no emulador/celular.
+3. Execute o comando ADB para forçar o Worker:
+```bash
+adb shell cmd jobscheduler run -f com.airstation.app [JOB_ID]
+```    
+> **Nota:** O JOB_ID pode ser encontrado nos logs ou listando os jobs.
+> - **comando:** `adb shell dumpsys jobscheduler | grep -i "com.airstation.app"`
+>   - Procure por: **`JOB #u0a193/48: 7cde8fe com.airstation.app/androidx.work.impl.background.systemjob.SystemJobService`**
+
+**Cenário 2: Respeito às Configurações**
+
+**Pré-condição**: Vá em Configurações do App e desative "Habilitar Notificações".
+1. Repita o comando ADB do Cenário 1.
+2. **Resultado Esperado:**
+ - Nenhuma notificação visual.
+ - Logcat exibe: `🚫 Usuário desativou notificações. Parando.`
+
+### 7. Conclusão
+
+A Sprint 4 foi decisiva para a utilidade real do produto. O sistema deixou de ser apenas um visualizador de dados para se tornar um **dispositivo de segurança ativa**.
+
+A complexidade principal envolveu a gestão de threads em segundo plano e a garantia de que o sistema operacional não matasse o processo durante a leitura dos sensores. Com o uso do **Jetpack WorkManager** e **Hilt**, garantimos uma solução estável, testável e eficiente energeticamente. O código está pronto para evoluir para sincronização em nuvem nas próximas etapas.
+
+***
 
