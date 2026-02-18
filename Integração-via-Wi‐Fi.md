@@ -289,6 +289,11 @@ BOARD_KERNEL_IMAGE_NAME := bzImage
 
 ```
 
+- 3. Script de Compilação (**`Android.bp`**)
+
+
+
+
 ### 1.3.5. Recompilando o Android
 
 Com o novo Kernel no lugar, reconstruímos a imagem de boot e o sistema.
