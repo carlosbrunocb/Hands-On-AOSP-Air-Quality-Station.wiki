@@ -86,7 +86,7 @@ m -j16 # instrui o uso de 16 threads.
 
 ```
 
-## 1.2. BONUS FEATURE: Integração via Wi-Fi (Por que não USB?)
+## 1.2. BONUS FEATURE: Integração via Wi-Fi
 
 
 Durante a validação no emulador, optamos por utilizar Sockets **`TCP (Wi-Fi)`** para comunicação entre o Android e o ESP32, em vez de USB Serial.
@@ -112,6 +112,84 @@ Resultado da Análise:
 
 Como a placa de desenvolvimento utilizada (Heltec) usa o chip CP2104, o Kernel do emulador reconhece o evento USB (via passthrough do QEMU), mas não consegue carregar o driver (**`/dev/ttyACM0`** nunca aparece).
 
+## 1.3 Recompilação do Kernel Goldfish (Suporte Nativo USB)
+
+O Kernel padrão do emulador (**`goldfish`**) é uma imagem genérica (GKI) que não inclui drivers de conversão USB-Serial por padrão. Para habilitar o suporte a dispositivos ESP32 (CP210x, CH341) diretamente no boot, recompilamos o kernel alterando os drivers de módulos (**`=m`**) para embutidos (**`=y`**).
+
+### 1.3.1. Preparando o Ambiente e Baixando o Código (Git/Repo)
+
+Diferente do código do Android, o Kernel possui seu próprio manifesto e ferramentas de compilação (Clang/Bazel). Vamos baixar o branch **`common-android14-6.1`**.
+
+```bash
+# 1. Sair do diretório do AOSP e criar um diretório para o Kernel
+cd ~
+mkdir android-kernel
+cd android-kernel
+
+# 2. Inicializar o repositório do Kernel (Branch Android 14 - Kernel 6.1)
+# O 'repo' aqui é essencial pois baixa o git do código fonte ("common") 
+# E TAMBÉM as ferramentas de build (clang, build-tools, bazel) necessárias.
+repo init -u https://android.googlesource.com/kernel/manifest -b common-android14-6.1
+
+# 3. Baixar os arquivos (Isso pode demorar um pouco)
+repo sync
+
+```
+
+> **Notas:** <br>
+> Se você quisesse usar apenas `git clone` puro sem o `repo`, teria que clonar manualmente o repositório `common` e também os repositórios `prebuilts/clang/host/linux-x86` e `prebuilts/build-tools`, configurando o PATH manualmente. O método acima é o padrão oficial para garantir que a compilação funcione.
+
+### 1.3.2. Aplicando o Patch de Drivers (Configuração)
+
+O Android 14 utiliza o sistema GKI (Generic Kernel Image). Para a arquitetura **`x86_64`** (emulador), devemos editar o arquivo de configuração base.
+
+- Localize o arquivo de configuração: **`common/arch/x86/configs/gki_defconfig`**
+
+- Edite o arquivo:
+
+```bash
+nano common/arch/x86/configs/gki_defconfig
+
+```
+- Adicione/Altere as seguintes linhas para o final do arquivo: 
+
+```bash
+# --- Integração AirStation (Drivers USB Nativos) ---
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_CONSOLE=y
+CONFIG_USB_SERIAL_GENERIC=y
+CONFIG_USB_SERIAL_SIMPLE=y
+
+# Drivers ESP32 e Clones
+CONFIG_USB_SERIAL_CP210X=y
+CONFIG_USB_SERIAL_CH341=y
+CONFIG_USB_ACM=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
+```
+
+Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**
+
+- Salve e saia (**`Ctrl+O`**, **`Enter`**, **`Ctrl+X`**).
+
+### 1.3.3. Compilando o Kernel (Bazel/Kleaf)
+
+O Android 14 utiliza o **Bazel** (via wrapper **`tools/bazel`**) para compilar o Kernel.
+
+```bash
+
+# Dentro da pasta ~/android-kernel
+
+# Limpar builds anteriores (opcional, mas recomendado)
+tools/bazel clean
+
+# Compilar a imagem do Kernel para x86_64
+# O target //common:kernel_x86_64_dist gera a imagem final e os módulos
+tools/bazel run //common:kernel_x86_64_dist -- --dist_dir=out/dist
+
+```
+**Resultado**:
+
+Após o sucesso da compilação, o novo kernel estará localizado em: **`~/android-kernel/out/dist/bzImage`**
 
 
 
