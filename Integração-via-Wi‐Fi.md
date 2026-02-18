@@ -191,5 +191,60 @@ tools/bazel run //common:kernel_x86_64_dist -- --dist_dir=out/dist
 
 Após o sucesso da compilação, o novo kernel estará localizado em: **`~/android-kernel/out/dist/bzImage`**
 
+### 1.3.4. Integrando o Novo Kernel ao AOSP
+
+Agora precisamos dizer ao sistema de build do Android (**`~/aosp`**) para usar o nosso arquivo **`bzImage`** customizado em vez do prebuilt do Google.
+
+#### 
+
+1. Copie o Kernel para o seu dispositivo:
+
+```bash
+# Cria a pasta de kernel no seu device tree
+mkdir -p ~/aosp/device/devtitans/emulator/kernel
+
+# Copia a imagem compilada
+cp ~/android-kernel/out/dist/bzImage ~/aosp/device/devtitans/emulator/kernel/
+```
+
+2. Aponte o Kernel no **`BoardConfig.mk`**:
+
+Edite o arquivo **`~/aosp/device/devtitans/emulator/BoardConfig.mk`**.
+
+```bash
+nano ~/aosp/device/devtitans/emulator/BoardConfig.mk
+```
+
+Adicione/Modifique as linhas para forçar o uso do seu kernel local:
+
+```bash
+
+# --- Configuração de Kernel Customizado (AirStation) ---
+# Remove referência ao kernel prebuilt padrão
+TARGET_PREBUILT_KERNEL := device/devtitans/emulator/kernel/bzImage
+
+# Garante que não tente compilar módulos de kernel incompatíveis
+TARGET_KERNEL_USE := 6.1
+BOARD_KERNEL_IMAGE_NAME := bzImage
+```
+
+### 1.3.5. Recompilando o Android
+
+Agora que o Kernel foi substituído, precisamos reconstruir a imagem de boot do Android.
+
+```bash
+cd ~/aosp
+source build/envsetup.sh
+lunch devtitans_emulator-eng
+
+# Reconstrói as imagens
+m bootimage
+m -j16
+```
+
+Ao rodar o emulador agora (**`emulator -verbose -show-kernel`**), ele carregará os drivers **`cp210x`** e **`ch341`** nativamente durante o boot, permitindo que **`/dev/ttyUSB0`** apareça automaticamente quando o Passthrough do QEMU estiver ativo.
+
+
+
 
 
