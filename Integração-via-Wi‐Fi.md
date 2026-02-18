@@ -175,7 +175,7 @@ CONFIG_USB_ACM=y
 CONFIG_USB_SERIAL_FTDI_SIO=y
 ```
 
-Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**
+Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**. Além disso, não coloque os comentários no arquivo, o Bazel exige que o arquivo de configuração **`defconfig`** siga  uma ordem canônica para garantir consistência.
 
 - Salve e saia (**`Ctrl+O`**, **`Enter`**, **`Ctrl+X`**).
 
