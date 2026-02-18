@@ -179,33 +179,83 @@ Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**. A
 
 - Salve e saia (**`Ctrl+O`**, **`Enter`**, **`Ctrl+X`**).
 
-### 1.3.3. Compilando o Kernel (Bazel/Kleaf)
+### 1.3.3. Compilando o Kernel (Bazel/Kleaf) e Resolução de Conflitos
 
-O Android 14 utiliza o **Bazel** (via wrapper **`tools/bazel`**) para compilar o Kernel.
+O Android 14 utiliza o Bazel (via wrapper **`tools/bazel`**) para compilar o Kernel. O processo é rigoroso e requer atenção a dois pontos críticos que causaram falhas durante o desenvolvimento: a **ordenação canônica** do arquivo de configuração e a **lista de módulos** esperados.
+
+A. Ajuste de Configuração (**`gki_defconfig`**)
+
+O sistema de build exige que o arquivo **`common/arch/x86/configs/gki_defconfig`** siga uma ordem específica de dependências. Adicionar linhas no final do arquivo causará erro de validação (**`savedefconfig does not match`**).
+
+Procedimento Correto:
+
+
+- 1. Não adicione as linhas no final do arquivo.
+- 2. Insira as configurações no meio do arquivo, logo após **`CONFIG_USB_SERIAL=y`**.
+- 3. Respeite a ordem interna dos drivers (ex: **`CH341`** deve vir antes de **`CP210X`** na árvore alfabética do **`gki_defconfig`**).
+
+
+Bloco a ser inserido (Linha ~476):
 
 ```bash
+CONFIG_USB_SERIAL=y
+CONFIG_USB_SERIAL_CONSOLE=y
+CONFIG_USB_SERIAL_GENERIC=y
+CONFIG_USB_SERIAL_SIMPLE=y
+CONFIG_USB_SERIAL_CH341=y
+CONFIG_USB_SERIAL_CP210X=y
+CONFIG_USB_SERIAL_FTDI_SIO=y
 
+```
+
+B. Ajuste de Módulos (**`modules.bzl`**)
+
+
+Ao alterar os drivers de Módulo (**`=m`**) para Embutido (**`=y`**), os arquivos **`.ko`** (ex: **`cdc-acm.ko`**, **`usbserial.ko`**) deixam de ser gerados separadamente, pois agora fazem parte do binário principal **`bzImage`**.
+
+No entanto, o Bazel possui uma "lista de verificação" de arquivos que ele espera encontrar. Se não removermos esses arquivos da lista, a compilação falhará com erro **`Unable to find drivers/....`**.
+
+**Arquivo a editar:** **`common/modules.bzl`**
+
+**Ação:** Comentar ou remover as linhas referentes aos drivers que foram integrados ao Kernel.
+
+```bash
+# "drivers/usb/serial/usbserial.ko",  <-- REMOVER/COMENTAR
+# "drivers/usb/serial/ftdi_sio.ko",   <-- REMOVER/COMENTAR
+# "drivers/usb/class/cdc-acm.ko",     <-- REMOVER/COMENTAR
+
+```
+
+C. Executando a Compilação
+
+Com os ajustes feitos, inicie o processo de build:
+
+```bash
 # Dentro da pasta ~/android-kernel
 
-# Limpar builds anteriores (opcional, mas recomendado)
+# Limpar cache (Recomendado após alterações em arquivos .bzl)
 tools/bazel clean
 
 # Compilar a imagem do Kernel para x86_64
-# O target //common:kernel_x86_64_dist gera a imagem final e os módulos
 tools/bazel run //common:kernel_x86_64_dist -- --dist_dir=out/dist
+```
+
+Resultado de Sucesso:
+
+```bash
+INFO: Build completed successfully...
+[dist] INFO: Copying to .../out/dist
 
 ```
-**Resultado**:
 
-Após o sucesso da compilação, o novo kernel estará localizado em: **`~/android-kernel/out/dist/bzImage`**
+O novo kernel estará localizado em: **`~/android-kernel/out/dist/bzImage`**.
 
 ### 1.3.4. Integrando o Novo Kernel ao AOSP
 
-Agora precisamos dizer ao sistema de build do Android (**`~/aosp`**) para usar o nosso arquivo **`bzImage`** customizado em vez do prebuilt do Google.
+Agora precisamos injetar o arquivo bzImage customizado na árvore de fonte do Android (**`~/aosp`**), substituindo o kernel padrão do Google.
 
-#### 
+- 1. Copie o Kernel para o seu dispositivo:
 
-1. Copie o Kernel para o seu dispositivo:
 
 ```bash
 # Cria a pasta de kernel no seu device tree
@@ -213,46 +263,57 @@ mkdir -p ~/aosp/device/devtitans/emulator/kernel
 
 # Copia a imagem compilada
 cp ~/android-kernel/out/dist/bzImage ~/aosp/device/devtitans/emulator/kernel/
+
 ```
 
-2. Aponte o Kernel no **`BoardConfig.mk`**:
+- 2. Aponte o Kernel no **`BoardConfig.mk`**:
 
 Edite o arquivo **`~/aosp/device/devtitans/emulator/BoardConfig.mk`**.
 
+
 ```bash
 nano ~/aosp/device/devtitans/emulator/BoardConfig.mk
+
 ```
 
 Adicione/Modifique as linhas para forçar o uso do seu kernel local:
 
 ```bash
-
 # --- Configuração de Kernel Customizado (AirStation) ---
-# Remove referência ao kernel prebuilt padrão
+# Remove referência ao kernel prebuilt padrão e aponta para o nosso
 TARGET_PREBUILT_KERNEL := device/devtitans/emulator/kernel/bzImage
 
-# Garante que não tente compilar módulos de kernel incompatíveis
+# Garante que o build system não tente validar módulos antigos
 TARGET_KERNEL_USE := 6.1
 BOARD_KERNEL_IMAGE_NAME := bzImage
+
 ```
 
 ### 1.3.5. Recompilando o Android
 
-Agora que o Kernel foi substituído, precisamos reconstruir a imagem de boot do Android.
+Com o novo Kernel no lugar, reconstruímos a imagem de boot e o sistema.
 
 ```bash
 cd ~/aosp
 source build/envsetup.sh
 lunch devtitans_emulator-eng
 
-# Reconstrói as imagens
+# Reconstrói a imagem de boot com o novo bzImage
 m bootimage
+
+# Reconstrói o sistema completo (necessário para atualizar módulos de vendor)
 m -j16
 ```
 
-Ao rodar o emulador agora (**`emulator -verbose -show-kernel`**), ele carregará os drivers **`cp210x`** e **`ch341`** nativamente durante o boot, permitindo que **`/dev/ttyUSB0`** apareça automaticamente quando o Passthrough do QEMU estiver ativo.
+Validação Final:
 
+Ao rodar o emulador agora:
 
+```bash
+emulator -verbose -show-kernel -qemu -usb -device usb-host,vendorid=0x10c4,productid=0xea60
 
+```
+
+O log do kernel deverá mostrar os drivers **`cp210x`** sendo carregados nativamente, e o comando **`ls /dev/ttyUSB0`** dentro do adb shell deverá funcionar imediatamente, permitindo que a HAL (em modo USB) se comunique com o ESP32.
 
 
