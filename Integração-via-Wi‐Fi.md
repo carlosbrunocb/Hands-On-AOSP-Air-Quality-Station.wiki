@@ -291,18 +291,99 @@ BOARD_KERNEL_IMAGE_NAME := bzImage
 
 - 3. Script de Compilação (**`Android.bp`**)
 
+Define como o código C++ será transformado em binário. É crucial definir as dependências corretas para evitar erros de linkagem (como "missing symbol").
+
+- **Local:** **`device/devtitans/emulator/sensors/airquality/Android.bp`**
+
+Configuração Crítica da Biblioteca HAL (**`cc_library_shared`**):
+
+```Groovy
+cc_library_shared {
+    name: "sensors.airquality",  // Nome usado no PRODUCT_PACKAGES
+    vendor: true,                // Instala em /vendor/lib64/
+    relative_install_path: "hw", // Instala dentro de hw/ (caminho padrão de HALs)
+    proprietary: true,
+
+    srcs: [
+        "AirQualitySubHal.cpp",
+        "io/SerialReader.cpp",
+        "io/WifiReader.cpp",    // Incluído para suporte híbrido
+        "sensors/AirQualitySensor.cpp",
+        "utils/JsonParser.cpp",
+    ],
+
+    // Bibliotecas Compartilhadas (Shared Libs)
+    // libjsoncpp: Necessária para decodificar o payload do ESP32
+    // libpower: Para gerenciar WakeLocks
+    shared_libs: [
+        "libbase",
+        "liblog",
+        "libutils",
+        "libcutils",
+        "libhidlbase",
+        "libfmq",
+        "libpower",
+        "libjsoncpp", 
+        "android.hardware.sensors@1.0",
+        "android.hardware.sensors@2.0",
+        "android.hardware.sensors@2.0-ScopedWakelock",
+    ],
+
+    // Headers Obrigatórios para Multi-HAL
+    header_libs: [
+        "libhardware_headers",
+        "android.hardware.sensors@2.X-multihal.header",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+}
+```
+
+Configuração da Ferramenta de Teste (**`cc_binary`**):
 
 
+**Nota Importante**: Para o binário de teste **`(airquality_test)`**, NÃO definimos **`vendor: true`**. Isso o classifica como um binário de sistema, permitindo que ele linke com a **`libandroid`** (SensorManager) sem restrições de VNDK(Vendor Native Development Kit), facilitando a depuração via **`adb shell`**.
+
+```Groovy
+cc_binary {
+    name: "airquality_test",
+    srcs: ["simple_test.cpp"],
+    
+    // vendor: true, <--- REMOVIDO para permitir acesso à libandroid
+    
+    shared_libs: [
+        "libandroid", // Acesso ao SensorManager
+        "liblog",
+        "libutils",
+        "libbinder",
+    ],
+    cflags: ["-Wall", "-Werror"],
+}
+```
+
+Próximo Passo
+
+Após ajustar o **`Android.bp`**, rode novamente:
+
+
+```bash
+cd ~/aosp
+source build/envsetup.sh
+lunch devtitans_emulator-eng
+cd ~/aosp/device/devtitans/emulator/sensors/airquality/
+m sensors.airquality airquality_test
+```
 
 ### 1.3.5. Recompilando o Android
 
 Com o novo Kernel no lugar, reconstruímos a imagem de boot e o sistema.
 
 ```bash
-cd ~/aosp
-source build/envsetup.sh
-lunch devtitans_emulator-eng
-
+croot
 # Reconstrói a imagem de boot com o novo bzImage
 m bootimage
 
