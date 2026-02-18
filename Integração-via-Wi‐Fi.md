@@ -156,10 +156,17 @@ nano common/arch/x86/configs/gki_defconfig
 ```bash
 # --- Integração AirStation (Drivers USB Nativos) ---
 
-CONFIG_USB_SERIAL=y # Habilita o subsistema core obrigatório para qualquer driver serial USB funcionar
-CONFIG_USB_SERIAL_CONSOLE=y # Permite debug do Kernel e acesso ao terminal de boot via porta serial USB
-CONFIG_USB_SERIAL_GENERIC=y # Driver de fallback para dispositivos compatíveis com CDC sem driver específico
-CONFIG_USB_SERIAL_SIMPLE=y # Suporte genérico para dispositivos serial simples de diversos fabricantes (Google, HP, Motorola)
+# Habilita o subsistema core obrigatório para qualquer driver serial USB funcionar
+CONFIG_USB_SERIAL=y
+
+# Permite debug do Kernel e acesso ao terminal de boot via porta serial USB
+CONFIG_USB_SERIAL_CONSOLE=y
+
+# Driver de fallback para dispositivos compatíveis com CDC sem driver específico
+CONFIG_USB_SERIAL_GENERIC=y
+
+# Suporte genérico para dispositivos serial simples de diversos fabricantes (Google, HP, Motorola)
+CONFIG_USB_SERIAL_SIMPLE=y
 
 # Drivers ESP32 e Clones
 CONFIG_USB_SERIAL_CP210X=y
