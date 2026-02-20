@@ -652,3 +652,20 @@ A complexidade principal envolveu a gestão de threads em segundo plano e a gara
 
 ***
 
+## 📊 Sub-Sprint 4.1: Sistema Gráfico e Visualização Avançada
+
+Para entregar uma experiência analítica superior, foi integrado e customizado a biblioteca Vico Compose para desenhar gráficos complexos.
+
+### 4.1. Dashboard: Gráfico Multi-linha (Visão Geral)
+
+Foi criado um card de "Tendência Geral" na DashboardScreen.
+- **Objetivo:** Mostrar a correlação entre PM2.5, Temperatura e Umidade no mesmo plano visual.
+- **Implementação Técnica:** O `DashboardViewModel` utiliza o operador `combine` do Kotlin Flow para buscar o histórico de todos os sensores simultaneamente.
+  - Os dados são mapeados de `AirQualityReading` para o formato estrito do Vico: `FloatEntry(x, y)`. Isso resolveu os problemas de Type Mismatch ao usar o `entryModelOf`.
+  - **Acessibilidade Visual:** Foi definido uma paleta de cores estrita e uma legenda nativa (Vermelho para PM2.5, Laranja para Temperatura, Azul para Umidade).
+
+### 4.2. Histórico: Eixos Formato e Legibilidade
+A `HistoryScreen` foi aprimorada para deixar de ser apenas uma "linha flutuante" e se tornar um gráfico de análise técnica.
+ - **Eixo X (Tempo):** Implementamos um `AxisValueFormatter` que calcula o timestamp retroativo com base no índice da amostra, exibindo a hora exata da leitura (`HH:mm:ss`) com rotação de 45 graus para evitar sobreposição de texto.
+
+ - **Eixo Y (Valores):** Formatação ativada para exibir valores numéricos com uma casa decimal (`%.1f`), garantindo a compreensão imediata da escala da poluição.
