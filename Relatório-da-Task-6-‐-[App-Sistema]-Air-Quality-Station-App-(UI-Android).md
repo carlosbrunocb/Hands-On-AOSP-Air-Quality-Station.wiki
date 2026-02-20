@@ -40,13 +40,24 @@ Este documento descreve **todas as etapas de desenvolvimento do App** organizado
 - [X] Configurar `NotificationManager` para alertas críticos.
 - [X] **Entregável**: Notificação "Qualidade do Ar Crítica!" aparece na barra de status.
 
-### Sprint 5: Integração AOSP (System App)
+### Sub-Sprint 4.1: Sistema Gráfico e Visualização Avançada
 
-**Objetivo**: Integrar na build do LineageOS.
-- [X] Criar arquivo `Android.bp`.
-- [X] Ajustar `AndroidManifest.xml` (permissões privileged).
-- [X] Compilar junto com a ROM (`m AirQualityStation`).
-- [X] **Entregável**: App instalado como sistema, sem opção de desinstalar.
+**Objetivo**: Enriquecer a interface visual com análise comparativa de dados em tempo real e gráficos detalhados legíveis.
+- [X] Implementar fluxo combinado no `DashboardViewModel` para ler múltiplos sensores simultaneamente.
+- [X] Criar card de "Tendência Geral" na `DashboardScreen` com gráfico multi-linha e legenda de cores.
+- [X] Mapear dados para `FloatEntry` para garantir compatibilidade com a biblioteca Vico Compose.
+- [X] Configurar formatação de Tempo (Eixo X) e Valores Numéricos (Eixo Y) na `HistoryScreen`.
+- [X] **Entregável**: Gráfico multi-linha (PM2.5, Temp, Umidade) na tela inicial e gráficos individuais com eixos de tempo/valores visíveis e precisos.
+
+
+### Sprint 5: Alertas Críticos de Sobrevivência e Exportação de Dados
+
+**Objetivo**: Implementar um alarme vital para detecção de Monóxido de Carbono (CO), aprimorar a precisão dos alertas de partículas (PM2.5) e adicionar a funcionalidade de exportação de histórico para o usuário.
+- [X] **Alarme Letal de CO:** Criar um canal de notificação de altíssima prioridade com um alerta sonoro contínuo de 20 segundos (ou até o usuário cancelar), focando na prevenção de asfixia silenciosa.
+- [X] **Filtro Anti-Falso Positivo (PM2.5):** Atualizar o AirQualityWorker para consultar as últimas N leituras do banco de dados e calcular uma média antes de disparar o alerta, evitando notificações por picos isolados.
+- [X] **Exportação de Dados:** Adicionar um botão na tela de Configurações para gerar um arquivo CSV (compatível com Excel) contendo as leituras dos últimos 30 minutos.
+- [X] **Lógica de Arquivos e Feedback:** Garantir que o arquivo exportado tenha data e hora no nome (ex: `AirQuality_20260212_2030.csv`) e exibir um Pop-up (Dialog/Toast) informando se não houver dados disponíveis para exportação.
+- [X] **Entregável:** App emitindo som de sirene para CO alto, alertas de PM2.5 mais inteligentes e botão funcional gerando planilhas de histórico na pasta de downloads do celular.
 
 ***
 
