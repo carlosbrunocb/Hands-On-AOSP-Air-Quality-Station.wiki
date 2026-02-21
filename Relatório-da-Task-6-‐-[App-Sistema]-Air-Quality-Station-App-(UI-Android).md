@@ -680,3 +680,9 @@ A `HistoryScreen` foi aprimorada para deixar de ser apenas uma "linha flutuante"
  - **Eixo X (Tempo):** Implementamos um `AxisValueFormatter` que calcula o timestamp retroativo com base no índice da amostra, exibindo a hora exata da leitura (`HH:mm:ss`) com rotação de 45 graus para evitar sobreposição de texto.
 
  - **Eixo Y (Valores):** Formatação ativada para exibir valores numéricos com uma casa decimal (`%.1f`), garantindo a compreensão imediata da escala da poluição.
+
+---
+## 📘 Sprint 5: Monitoramento em Background, Alertas Críticos e Exportação (CSV)
+
+
+
