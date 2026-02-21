@@ -70,7 +70,7 @@ include build/make/target/board/emulator_x86_64/BoardConfig.mk
 # Adiciona diretório de políticas SELinux customizadas
 BOARD_VENDOR_SEPOLICY_DIRS += device/devtitans/emulator/sepolicy
 
-# HACK: Permite que HALs usem sockets de rede (Necessário para a Feature Wi-Fi)
+# Permite que HALs usem sockets de rede (Necessário para a Feature Wi-Fi)
 # Apenas para builds de engenharia (-eng/userdebug)
 SELINUX_IGNORE_NEVERALLOWS := true
 
