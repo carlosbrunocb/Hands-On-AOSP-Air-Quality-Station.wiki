@@ -684,5 +684,81 @@ A `HistoryScreen` foi aprimorada para deixar de ser apenas uma "linha flutuante"
 ---
 ## 📘 Sprint 5: Monitoramento em Background, Alertas Críticos e Exportação (CSV)
 
+Status: ✅ Concluído <br>
+Data: 20/02/2026 
+Foco: WorkManager (Background), Notificações de Alta Prioridade, Jetpack DataStore e Geração de Relatórios.
+
+---
+
+### 1. Visão Geral
+
+O objetivo desta sprint foi transformar o aplicativo de um simples monitor passivo em um **sistema ativo de segurança vital**. O foco foi garantir que o usuário seja alertado sobre níveis perigosos de poluição (PM2.5) e gases letais (CO) mesmo com o aplicativo fechado ou em segundo plano. Além disso, implementamos a persistência de configurações do usuário e a exportação de dados para auditoria.
+
+Entregáveis:
+
+- [x] Implementação de monitoramento em segundo plano com WorkManager.
+- [x] Lógica Anti-Falso Positivo (Média móvel de 10 minutos para PM2.5).
+- [x] Alarme Crítico de Sobrevivência (Sirene de 20s para Monóxido de Carbono).
+- [x] Tela de Configurações com persistência via Jetpack DataStore.
+- [x] Exportação do histórico de leituras para arquivo .CSV local.
+
+### 2. Arquitetura e Hierarquia de Arquivos
+
+Abaixo, a lista dos principais arquivos criados ou modificados nesta sprint, estendendo nossa _Clean Architecture_ para suportar serviços de background e armazenamento de preferências.
+
+**📂 Estrutura de Diretórios Modificada**
+
+```plaintext
+app/src/main/java/com/airstation/app/
+├── data/
+│   └── repository/
+│       └── UserPreferencesRepository.kt (🆕 DataStore para salvar limites e toggles)
+├── service/
+│   └── NotificationHelper.kt            (🆕 Gerenciador de Canais e Sirenes)
+├── ui/
+│   └── settings/
+│       ├── SettingsScreen.kt            (🆕 UI com Sliders e Botão de Exportar)
+│       └── SettingsViewModel.kt         (🆕 Lógica de preferências e geração do CSV)
+└── worker/
+    └── AirQualityWorker.kt              (🆕 Tarefa assíncrona que roda em background)
+```
+
+### 3. Detalhamento Técnico
+
+#### 3.1. Monitoramento Contínuo (WorkManager)
+
+Para não drenar a bateria do dispositivo, utilizamos o CoroutineWorker. Ele acorda o aplicativo periodicamente, realiza as verificações vitais usando os repositórios injetados (via Hilt) e volta a dormir.
+
+#### 3.2. Lógica Anti-Falso Positivo (PM2.5)
+
+Sensores de partículas podem sofrer picos instantâneos (ex: alguém espirrando desodorante perto do sensor). Para evitar notificações falsas, o Worker acessa o **Room Database** (Sprint 3) e calcula a **média matemática dos últimos 10 minutos**. A notificação só é disparada se a média ultrapassar o limite configurado.
+
+#### 3.3. Alarme de Gás Letal (CO)
+
+Diferente do PM2.5, o Monóxido de Carbono é fatal rapidamente. O Worker realiza uma leitura **imediata** e, se o valor for superior ao limite configurado, aciona o `NotificationHelper` que:
+
+1. Emite uma notificação visual vermelha (Categoria Alarme).
+
+2. Toca o `RingtoneManager.TYPE_ALARM` (fura bloqueios de silêncio padrão) por exatos 20 segundos.
+
+#### 3.4. Exportação de Dados (Relatório CSV)
+
+Os dados persistidos no Room agora podem ser extraídos para análise externa (Excel/Google Sheets). O arquivo é gerado na pasta pública Downloads do dispositivo Android.
+
+**Padrão do Arquivo `.csv` Gerado:** <br>
+O arquivo segue a nomenclatura `AirQuality_YYYYMMDD_HHmm.csv` (ex: `AirQuality_20260220_1530.csv`) com o seguinte formato de cabeçalho e dados:
+
+```csv
+Data/Hora,Sensor,Valor,Unidade
+2026-02-20 15:30:01,PM25,36.5,µg/m³
+2026-02-20 15:30:06,PM25,38.2,µg/m³
+2026-02-20 15:30:11,CO,12.0,ppm
+2026-02-20 15:30:16,PM25,40.1,µg/m³
+```
+
+### 4. Diagrama de Implementação (Notificação em Background)
+
+Abaixo, o fluxo lógico do `AirQualityWorker` decidindo se deve ou não alertar o usuário.
+<img height="1024" alt="image" src="https://github.com/user-attachments/assets/3c50aa3b-4367-44c2-96f6-10b38c60bb41" />
 
 
