@@ -759,6 +759,54 @@ Data/Hora,Sensor,Valor,Unidade
 ### 4. Diagrama de Implementação (Notificação em Background)
 
 Abaixo, o fluxo lógico do `AirQualityWorker` decidindo se deve ou não alertar o usuário.
-<img height="1024" alt="image" src="https://github.com/user-attachments/assets/3c50aa3b-4367-44c2-96f6-10b38c60bb41" />
 
+<img height="1256" alt="image" src="https://github.com/user-attachments/assets/3c50aa3b-4367-44c2-96f6-10b38c60bb41" />
+
+### 5. Entregas da Sprint (Definition of Done)
+
+O que foi efetivamente entregue e está funcional nesta versão:
+1. **Preferências Salvas:** O usuário pode definir limites para PM2.5 e CO, e esses dados persistem usando `DataStore`.
+2. **Alertas em Background:** O app vigia o ar mesmo fechado.
+3. **Escalonamento de Severidade:**
+   - **_Aviso_**: Notificação padrão de cabeçalho para Poluição alta.
+   - **_Crítico_**: Sirene ininterrupta de 20s para gás letal.
+4. **Exportação Funcional:** Botão na tela de configurações gera o `.csv` corretamente com feedback visual (Toast) em caso de sucesso ou erro.
+
+### 6. Roteiro de Testes (QA)
+
+Para validar a entrega, execute os passos abaixo no emulador ou dispositivo físico.
+
+**✅ Teste 1: Alarme Letal de CO**
+
+ 1. Vá na tela de "Configurações".
+
+ 2. Reduza o Limite de Monóxido de Carbono (CO) para o mínimo (10 ppm).
+
+ 3. Saia do aplicativo e simule um pico de CO na HAL (Hardware Abstraction Layer).
+
+ 4. **Resultado Esperado:** O celular deve tocar a sirene de alarme por 20 segundos e mostrar uma notificação em vermelho.
+
+**✅ Teste 2: Anti-Falso Positivo do PM2.5**
+
+ 1. Vá nas Configurações e coloque o limite do PM2.5 em 35 µg/m³.
+
+ 2. Gere um pico no sensor para 100 µg/m³ por apenas 2 segundos, voltando para 10 µg/m³ logo em seguida.
+
+ 3. Deixe o Worker rodar.
+
+ 4. **Resultado Esperado:** O aplicativo **NÃO** deve notificar o usuário, pois a média dos últimos 10 minutos continuará abaixo de 35 µg/m³.
+
+**✅ Teste 3: Exportação de CSV**
+
+ 1. Deixe o aplicativo rodar e coletar dados por 1 minuto.
+
+ 2. Vá nas Configurações e clique em "Exportar Últimos 30 Minutos".
+
+ 3. Abra um gerenciador de arquivos no celular e vá até a pasta Downloads.
+
+ 4. **Resultado Esperado:** Um arquivo AirQuality_DATA.csv deve estar lá. Ao abrir, as colunas e os dados devem estar formatados com vírgula de forma legível.
+
+### 7. Conclusão
+
+A Sprint 5 eleva a maturidade do aplicativo, transformando-o em um produto de segurança confiável. A arquitetura implementada previne a fadiga de alertas (falsos positivos) enquanto garante que perigos imediatos nunca sejam ignorados. Com a funcionalidade de exportação, o app atende também a necessidades técnicas e de auditoria de hardware.
 
