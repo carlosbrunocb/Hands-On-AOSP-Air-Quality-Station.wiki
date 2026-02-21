@@ -89,7 +89,7 @@ m -j16 # instrui o uso de 16 threads.
 ## 1.2. BONUS FEATURE: Integração via Wi-Fi
 
 
-Durante a validação no emulador, optamos por utilizar Sockets **`TCP (Wi-Fi)`** para comunicação entre o Android e o ESP32, em vez de USB Serial.
+Durante a validação no emulador, optamos por também utilizar Sockets **`TCP (Wi-Fi)`** para comunicação entre o Android e o ESP32, além de USB Serial.
 
 **O Problema dos Drivers no Kernel Goldfish**
 
