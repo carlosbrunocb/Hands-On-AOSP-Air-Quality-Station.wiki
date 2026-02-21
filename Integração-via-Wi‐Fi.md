@@ -189,7 +189,6 @@ O sistema de build exige que o arquivo **`common/arch/x86/configs/gki_defconfig`
 
 Procedimento Correto:
 
-
 - 1. Não adicione as linhas no final do arquivo.
 - 2. Insira as configurações no meio do arquivo, logo após **`CONFIG_USB_SERIAL=y`**.
 - 3. Respeite a ordem interna dos drivers (ex: **`CH341`** deve vir antes de **`CP210X`** na árvore alfabética do **`gki_defconfig`**).
@@ -266,7 +265,7 @@ cp ~/android-kernel/out/dist/bzImage ~/aosp/device/devtitans/emulator/kernel/
 
 ```
 
-- 2. Aponte o Kernel no **`BoardConfig.mk`**:
+- 2. Aponte o Kernel no **`BoardConfig.mk`** e no **`devtitans_emulator.mk`**:
 
 Edite o arquivo **`~/aosp/device/devtitans/emulator/BoardConfig.mk`**.
 
@@ -286,8 +285,25 @@ TARGET_PREBUILT_KERNEL := device/devtitans/emulator/kernel/bzImage
 # Garante que o build system não tente validar módulos antigos
 TARGET_KERNEL_USE := 6.1
 BOARD_KERNEL_IMAGE_NAME := bzImage
+```
+
+Agora edite o arquivo em **`~/aosp/device/devtitans/emulator/devtitans_emulator.mk`**.
+
+```bash
+nano ~/aosp/device/devtitans/emulator/BoardConfig.mk
 
 ```
+
+Ao final do arquivo adicione as seguintes linha para garantir que o kernel do google seja ignorado:
+
+```bash
+# Isso impede que o emulador tente usar o kernel prebuilt do Google
+EMULATOR_KERNEL_FILE := device/devtitans/emulator/kernel/bzImage
+PRODUCT_COPY_FILES += \
+    $(EMULATOR_KERNEL_FILE):kernel-ranchu-6.1
+
+```
+Esse PRODUCT_COPY_FILES final garante que, mesmo que o Google tente copiar o arquivo dele, o seu Makefile vai lá e copia o seu por cima no último segundo, substituindo o arquivo na pasta de saída.
 
 - 3. Script de Compilação (**`Android.bp`**)
 
