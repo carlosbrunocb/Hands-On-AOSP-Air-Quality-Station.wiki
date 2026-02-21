@@ -760,7 +760,7 @@ Data/Hora,Sensor,Valor,Unidade
 
 Abaixo, o fluxo lógico do `AirQualityWorker` decidindo se deve ou não alertar o usuário.
 
-<img height="1256" alt="image" src="https://github.com/user-attachments/assets/6fcbb51b-4802-4f11-a1ee-7e5d0fa9824e" />
+<img height="1356" alt="image" src="https://github.com/user-attachments/assets/6fcbb51b-4802-4f11-a1ee-7e5d0fa9824e" />
 
 ### 5. Entregas da Sprint (Definition of Done)
 
