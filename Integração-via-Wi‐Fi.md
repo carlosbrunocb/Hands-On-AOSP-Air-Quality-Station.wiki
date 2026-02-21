@@ -93,7 +93,7 @@ Durante a validação no emulador, optamos por utilizar Sockets **`TCP (Wi-Fi)`*
 
 **O Problema dos Drivers no Kernel Goldfish**
 
-Ao analisar o Kernel 6.1 pré-compilado do emulador (**`goldfish`**), verificamos que ele não possui os drivers necessários para conversores USB-Serial comuns (CP210x e CH340), usados na maioria das placas ESP32.
+Ao analisar o Kernel 6.1 pré-compilado do emulador (**`goldfish`**), verificamos que ele não possui os drivers necessários para conversores USB-Serial comuns (CP210x e CH341), usados na maioria das placas ESP32.
 
 Executando diagnósticos no shell do emulador:
 
@@ -175,9 +175,9 @@ CONFIG_USB_ACM=y
 CONFIG_USB_SERIAL_FTDI_SIO=y
 ```
 
-Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**. Além disso, não coloque os comentários no arquivo, o Bazel exige que o arquivo de configuração **`defconfig`** siga  uma ordem canônica para garantir consistência.
+Garante que estejam setadas como **`=y`** e não **`=m`** ou **`is not set`**. Além disso, não coloque os comentários no arquivo, o Bazel exige que o arquivo de configuração **`defconfig`** siga  uma ordem canônica para garantir consistência. Verifique o 1.3.3 para saber qual o bloco a ser copiado.
 
-- Salve e saia (**`Ctrl+O`**, **`Enter`**, **`Ctrl+X`**).
+Foi identificado que o bazel, tem uma política bem rígida com a order em que os arquivos são escritos.
 
 ### 1.3.3. Compilando o Kernel (Bazel/Kleaf) e Resolução de Conflitos
 
