@@ -810,3 +810,52 @@ Para validar a entrega, execute os passos abaixo no emulador ou dispositivo fís
 
 A Sprint 5 eleva a maturidade do aplicativo, transformando-o em um produto de segurança confiável. A arquitetura implementada previne a fadiga de alertas (falsos positivos) enquanto garante que perigos imediatos nunca sejam ignorados. Com a funcionalidade de exportação, o app atende também a necessidades técnicas e de auditoria de hardware.
 
+---
+
+## 📡 Simulação de Sensores para Validação da Sprint 5 (Versão Final)
+
+### 1. Objetivo da Simulação
+<p>Para validar corretamente as funcionalidades críticas implementadas na <strong>Sprint 5</strong>, foi desenvolvido um <strong>sketch dedicado para ESP32</strong> que simula o comportamento real da HAL de sensores, sem necessidade de comandos externos ou reconfiguração dinâmica.</p><p>Esta simulação tem como finalidade:</p><ul><li><p>Validar o sistema de notificações críticas.</p></li><li><p>Testar a média móvel de 10 minutos do PM2.5.</p></li><li><p>Confirmar o disparo do alarme de CO.</p></li><li><p>Garantir o correto funcionamento da exportação CSV.</p></li><li><p>Simular cenários reais de poluição e contaminação.</p></li></ul><p>O firmware envia continuamente dados via porta serial no mesmo formato esperado pela HAL Android, permitindo testes end-to-end.</p>
+
+### 2. Princípios de Projeto do Simulador
+<p>O simulador foi projetado seguindo os seguintes critérios:</p><ul><li><p>❌ <strong>Nenhum comando adicional de controle</strong></p></li><li><p>❌ <strong>Nenhuma modificação na HAL Android</strong></p></li><li><p>✅ Execução totalmente autônoma</p></li><li><p>✅ Ciclos temporais previsíveis</p></li><li><p>✅ Compatível com WorkManager e Room</p></li></ul><p>O ESP32 inicia automaticamente a simulação ao ser ligado.</p>
+
+<h3>3. Estrutura dos Ciclos de Teste</h3><p>O sketch implementa <strong>4 ciclos consecutivos de 10 minutos</strong>, totalizando 40 minutos de validação automática.</p><p>Cada ciclo simula um cenário específico:</p>
+
+Ciclo | Duração | PM2.5 Médio | CO Médio | Resultado Esperado
+-- | -- | -- | -- | --
+1 | 10 min | < 10 µg/m³ | < 9 ppm | Nenhuma notificação
+2 | 10 min | < 10 µg/m³ | > 10 ppm | Alerta de CO
+3 | 10 min | > 10 µg/m³ | < 9 ppm | Alerta de PM2.5
+4 | 10 min | > 10 µg/m³ | > 10 ppm | Ambos alertas
+
+<p>Ao final do quarto ciclo, o sistema reinicia automaticamente o processo.</p>
+
+<h3>4. Comportamento da Média Móvel do PM2.5</h3><p>O simulador foi calibrado para respeitar a lógica anti-falso positivo:</p><ul><li><p>Durante os ciclos 3 e 4, o PM2.5 permanece <strong>consistentemente acima de 10 µg/m³</strong>.</p></li><li><p>Isso garante que a média dos últimos 10 minutos ultrapasse o limite configurado.</p></li><li><p>Evita disparos baseados apenas em picos isolados.</p></li></ul><p>Essa abordagem valida diretamente a implementação do <code>AirQualityWorker</code>.</p>
+
+<h3>5. Fluxo de Execução da Simulação</h3><pre><code class="language-text">[ESP32 Ligado]
+      ↓
+Inicialização Serial
+      ↓
+Ciclo 1 (Normal)
+      ↓
+Ciclo 2 (CO Alto)
+      ↓
+Ciclo 3 (PM2.5 Alto)
+      ↓
+Ciclo 4 (Crítico Total)
+      ↓
+Reinício Automático
+</code></pre><p>Cada leitura é transmitida respeitando o intervalo configurado para o sensor real.</p>
+
+<h3>6. Integração com o App Android</h3><p>O sketch é conectado ao Moto G100 via USB-OTG.</p><p>Fluxo de dados:</p><pre><code class="language-text">ESP32 → USB Serial → Kernel → HAL → SensorManager → App
+</code></pre><p>Nenhuma adaptação especial é necessária no aplicativo.</p><p>O sistema interpreta os dados como se fossem provenientes do hardware real.</p>
+
+<h3>7. Procedimento de Validação</h3><p>Para executar os testes da Sprint 5:</p><ol><li><p>Grave o sketch simulador no ESP32.</p></li><li><p>Conecte o ESP32 ao smartphone via OTG.</p></li><li><p>Inicie o aplicativo AirQualityStation.</p></li><li><p>Ative o monitoramento em segundo plano.</p></li><li><p>Acompanhe o Logcat e as notificações.</p></li></ol><p>Comando recomendado:</p><pre><code class="language-bash">adb logcat -s AirStationApp AirStationHAL AirQualityWorker
+</code></pre>
+
+<h3>8. Resultados Esperados</h3><p>Durante a simulação completa, devem ser observados:</p><ul><li><p>✅ Ciclo 1: Nenhuma notificação.</p></li><li><p>✅ Ciclo 2: Sirene de CO por 20s.</p></li><li><p>✅ Ciclo 3: Notificação de PM2.5.</p></li><li><p>✅ Ciclo 4: Sirene + Notificação simultânea.</p></li><li><p>✅ Arquivos CSV coerentes com os valores simulados.</p></li></ul>
+
+<h3>9. Benefícios para a Sprint 5</h3><p>A utilização deste simulador permitiu:</p><ul><li><p>Testes reprodutíveis.</p></li><li><p>Validação contínua sem hardware real.</p></li><li><p>Depuração precisa do Worker.</p></li><li><p>Redução de falsos positivos.</p></li><li><p>Garantia de confiabilidade dos alertas.</p></li></ul><p>Este recurso foi fundamental para a validação da <strong>versão final do aplicativo</strong>.</p>
+
+<h3>10. Conclusão</h3><p>O sketch simulador consolidou a Sprint 5 como uma etapa de maturidade técnica do projeto.</p><p>Ele garante que todo o pipeline — do sensor até a notificação crítica — funcione de forma integrada, previsível e segura.</p><p>Essa abordagem permite futuras regressões automatizadas e testes de campo com alto nível de confiabilidade.</p></body></html>
