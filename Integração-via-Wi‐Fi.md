@@ -236,7 +236,7 @@ Com os ajustes feitos, inicie o processo de build:
 tools/bazel clean
 
 # Compilar a imagem do Kernel para x86_64
-tools/bazel run //common:kernel_x86_64_dist -- --dist_dir=out/dist
+tools/bazel run //common-modules/virtual-device:virtual_device_x86_64_dist -- --dist_dir=out/dist
 ```
 
 Resultado de Sucesso:
@@ -249,63 +249,95 @@ INFO: Build completed successfully...
 
 O novo kernel estará localizado em: **`~/android-kernel/out/dist/bzImage`**.
 
-### 1.3.4. Integrando o Novo Kernel ao AOSP
+### 1.3.4. Integrando o Novo Kernel ao AOSP (Substituição de Prebuilts)
 
-Agora precisamos injetar o arquivo bzImage customizado na árvore de fonte do Android (**`~/aosp`**), substituindo o kernel padrão do Google.
+Devido à arquitetura do Goldfish, o sistema de build do AOSP tende a forçar o uso de kernels pré-compilados do Google (geralmente datados de 2023). Para evitar conflitos de herança em Makefiles, a abordagem mais segura para o emulador é substituir os binários originais.
 
-- 1. Copie o Kernel para o seu dispositivo:
+- 1. No diretório do AOSP (**`~/aosp`**), execute:
+
+```bash
+cd ~/aosp
+
+# 1. Substitui o Kernel principal pelo nosso customizado
+cp ~/android-kernel/out/dist/bzImage kernel/prebuilts/6.1/x86_64/kernel-6.1
+
+# 2. Substitui todos os módulos do emulador (Garante compatibilidade e evita Tela Preta)
+cp ~/android-kernel/out/dist/*.ko kernel/prebuilts/common-modules/virtual-device/6.1/x86-64/
+```
+
+- 2. Reempacote as imagens do Android:
 
 
 ```bash
-# Cria a pasta de kernel no seu device tree
-mkdir -p ~/aosp/device/devtitans/emulator/kernel
-
-# Copia a imagem compilada
-cp ~/android-kernel/out/dist/bzImage ~/aosp/device/devtitans/emulator/kernel/
+m -j16
 
 ```
 
-- 2. Aponte o Kernel no **`BoardConfig.mk`** e no **`devtitans_emulator.mk`**:
+- 3. Inicie o emulador repassando as portas físicas do host para o QEMU:
 
-Edite o arquivo **`~/aosp/device/devtitans/emulator/BoardConfig.mk`**.
+```bash
+emulator -writable-system -no-snapshot-load \
+  -qemu \
+  -device qemu-xhci,id=xhci \
+  -device usb-host,bus=xhci.0,vendorid=0x10c4,productid=0xea60 \
+  -device usb-host,bus=xhci.0,vendorid=0x303a,productid=0x1001
+
+```
+
+### 1.3.5. Configuração de Permissões de Dispositivo (ueventd)
+
+O Android restringe o acesso aos arquivos em **`/dev`** ao usuário **`root`**. Para que a nossa HAL (que roda como **`system`**) acesse o hardware, precisamos configurar o daemon **`ueventd.rc`**. No emulador, o sistema de build Soong sobrescreve regras enviadas via **`PRODUCT_COPY_FILES`**. A solução para desenvolvimento é o Hot-Swap.
+
+**Método Hot-Swap (Desenvolvimento / Testes)**
+Crie um arquivo unificado no host (~/aosp/device/devtitans/emulator/ueventd.rc) contendo as regras originais do Goldfish somadas às regras do projeto no final:
+
+Crie um arquivo unificado no host (**~/aosp/device/devtitans/emulator/ueventd.rc`**) contendo as regras originais do Goldfish somadas às regras do projeto no final:
+
+```bash
+# ... [Regras originais do Goldfish mantidas (ion, pipe, dri, etc)] ...
+
+# --- Estação de Qualidade do Ar (ESP32 / Heltec) ---
+# Garante acesso para a HAL (system) e previne captura por outros serviços
+/dev/ttyUSB* 0660 system system
+/dev/ttyACM* 0660 system system
+```
+
+- 1. Com o emulador rodando (**`-writable-system`**), injete o arquivo e reinicie:
 
 
 ```bash
-nano ~/aosp/device/devtitans/emulator/BoardConfig.mk
-
+adb root
+adb remount
+adb push ~/aosp/device/devtitans/emulator/ueventd.rc /vendor/etc/ueventd.rc
+adb reboot
 ```
 
-Adicione/Modifique as linhas para forçar o uso do seu kernel local:
+- 2. Após o boot, valide as permissões:
 
 ```bash
-# --- Configuração de Kernel Customizado (AirStation) ---
-# Remove referência ao kernel prebuilt padrão e aponta para o nosso
-TARGET_PREBUILT_KERNEL := device/devtitans/emulator/kernel/bzImage
-
-# Garante que o build system não tente validar módulos antigos
-TARGET_KERNEL_USE := 6.1
-BOARD_KERNEL_IMAGE_NAME := bzImage
+adb shell ls -lh /dev/ttyUSB0
+adb shell ls -lh /dev/ttyACM0
+# Saída esperada: crw-rw---- 1 system system ...
 ```
 
-Agora edite o arquivo em **`~/aosp/device/devtitans/emulator/devtitans_emulator.mk`**.
 
-```bash
-nano ~/aosp/device/devtitans/emulator/BoardConfig.mk
+# 📚 Notas Técnicas e Troubleshooting (Registro de Problemas)
+Durante o desenvolvimento para o ambiente simulado, os seguintes bloqueios arquiteturais foram resolvidos:
 
-```
+- **Kernel Lockdown (modprobe negado):** Tentativas de usar **`modprobe cp210x`** no Android 14 falham porque o kernel GKI exige que os módulos sejam assinados criptograficamente no momento da build. A solução definitiva foi alterar os drivers de **`=m`** (módulo dinâmico) para **`=y`** (embutido estaticamente no **`bzImage`**).
 
-Ao final do arquivo adicione as seguintes linha para garantir que o kernel do google seja ignorado:
+- **A "Tela Cinza/Preta da Morte" (Conflito de Ramdisk):** Ao forçar a inicialização do novo **`bzImage`** (via flag **`-kernel`**), o emulador travou em uma tela cinza/preta. Isso ocorreu porque o kernel recém-compilado tentou carregar os drivers de vídeo e disco (**`virtio_gpu`**, **`virtio_blk`**) do ramdisk original do Google (desatualizado). A diferença de **`vermagic`** causou rejeição dos módulos. A solução foi compilar o target **`virtual_device_x86_64_dist`** no Bazel e substituir a matriz inteira de **`.ko`** na pasta **`prebuilts`**.
 
-```bash
-# Isso impede que o emulador tente usar o kernel prebuilt do Google
-EMULATOR_KERNEL_FILE := device/devtitans/emulator/kernel/bzImage
-PRODUCT_COPY_FILES += \
-    $(EMULATOR_KERNEL_FILE):kernel-ranchu-6.1
+- O Fantasma do Kernel Antigo: O sistema de build (Make/Soong) ignora variáveis simples de sobrescrita de kernel em emuladores devido à complexa cadeia de herança do x86_64-kernel.mk. Por isso, adotou-se a substituição direta na pasta prebuilts/ como tática oficial para o ambiente virtual, reservando o uso do **`BoardConfig.mk`** apenas para a Parte 2 (Dispositivo Físico).
 
-```
-Esse PRODUCT_COPY_FILES final garante que, mesmo que o Google tente copiar o arquivo dele, o seu Makefile vai lá e copia o seu por cima no último segundo, substituindo o arquivo na pasta de saída.
+Falhas de Compilação C++ Pós "make clean" (OOM Kill): Ocorreram erros de undefined symbol (ex: **`art::Runtime::instance_`** em bibliotecas do ART). Isso não tem relação com código quebrado, mas sim com o esgotamento de memória RAM durante a compilação com muitas threads (**`-j16`**), fazendo o Linux encerrar silenciosamente o processo do compilador e corrompendo bibliotecas base. A solução é evitar o **make clean`**, retomando a compilação com **`m -j8`** ou compilando as bases primeiro (**`m libart libc`**).
 
-- 3. Script de Compilação (**`Android.bp`**)
+- O Bloqueio do Soong no ueventd.rc: Tentativas de enviar o **`ueventd.rc`** via **`PRODUCT_COPY_FILES`** no Makefile falharam porque o Soong tem prioridade sobre o Make e esmaga o arquivo na etapa final da geração da imagem **`vendor.img`**. A saída adotada foi o Hot-Swap via **`adb push`` para o desenvolvimento da HAL.
+
+
+
+
+- 4. Script de Compilação (**`Android.bp`**)
 
 Define como o código C++ será transformado em binário. É crucial definir as dependências corretas para evitar erros de linkagem (como "missing symbol").
 
@@ -394,25 +426,16 @@ cd ~/aosp/device/devtitans/emulator/sensors/airquality/
 m sensors.airquality airquality_test
 ```
 
-### 1.3.5. Recompilando o Android
-
-Com o novo Kernel no lugar, reconstruímos a imagem de boot e o sistema.
-
-```bash
-croot
-# Reconstrói a imagem de boot com o novo bzImage
-m bootimage
-
-# Reconstrói o sistema completo (necessário para atualizar módulos de vendor)
-m -j16
-```
-
 Validação Final:
 
 Ao rodar o emulador agora:
 
 ```bash
-emulator -verbose -show-kernel -qemu -usb -device usb-host,vendorid=0x10c4,productid=0xea60
+emulator -writable-system -no-snapshot-load \
+  -qemu \
+  -device qemu-xhci,id=xhci \
+  -device usb-host,bus=xhci.0,vendorid=0x10c4,productid=0xea60 \
+  -device usb-host,bus=xhci.0,vendorid=0x303a,productid=0x1001
 
 ```
 
