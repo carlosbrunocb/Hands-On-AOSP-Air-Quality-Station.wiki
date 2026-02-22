@@ -6,9 +6,14 @@
 
 ## 1. Objetivo
 
-Estabelecer um **canal de comunicação bidirecional, estável e determinístico** entre o hardware de sensores (neste estágio, **simulado por um ESP32**) e o sistema operacional **Android (AOSP/LineageOS)** por meio de uma interface **USB-Serial (`/dev/ttyUSB0`)**.
+Estabelecer um **canal de comunicação bidirecional, estável e determinístico** entre o hardware de sensores (neste estágio, **simulado por um ESP32**) e o sistema operacional **Android (AOSP/LineageOS)** por meio de uma interface **USB-Serial (`/dev/ttyUSB0`)**. 
 
 O objetivo principal foi **validar a camada física, permissões e o protocolo de comunicação em JSON**, garantindo que a solução esteja pronta para a futura implementação da **HAL (Hardware Abstraction Layer)** sem necessidade de alterações adicionais no kernel ou nas políticas de segurança.
+
+### 1.1. Objetivo Específico
+- Habilitar Drivers no Kernel (Kernel Config) para garantir que, quando o ESP32 estiver conectado, o Kernel reconheça o hardware e crie automaticamente o arquivo de dispositivo (ex: `/dev/ttyUSB0` ou `/dev/ttyACM0`).
+- Configurar as permissões de acesso ao sistema a interface de comunicação serial (**ueventd**).
+- Definir as políticas SELinux Associadas para autorizar o acesso da HAL à porta serial.
 
 ## 2. Firmware – Simulador de Hardware
 
