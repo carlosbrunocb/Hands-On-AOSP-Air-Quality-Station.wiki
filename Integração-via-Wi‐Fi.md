@@ -346,6 +346,9 @@ A `AirQualitySubHal` foi modificada para herdar a interface `IAirDataListener`. 
 4. Em caso de sucesso, a Thread dispara um callback (`onDataReceived`) de volta para a SubHal.
 5. A SubHal converte o pacote genérico `AirData` para o struct nativo `Event` (incluindo o sensor virtual de Fonte de Dados) e repassa ao `SensorService` usando um `ScopedWakelock`.
 
+<img width="1293" height="300" alt="Screenshot_20260223_140209" src="https://github.com/user-attachments/assets/5f10cae0-faf7-4f68-a84e-1c6fc541eb96" />
+
+
 ---
 
 ## 2.2. Validação de Baixo Nível (Raw Hardware Test)
@@ -384,6 +387,61 @@ Para validar a comunicação simultânea de múltiplos sensores através da Arqu
 adb root
 adb shell airquality_full_test
 ```
+
+**Saída de Sucesso Esperada:**
+
+O sistema deve reconhecer e listar todos os sensores mapeados pela HAL (PM2.5, PM10, CO, LPG, Temperatura, Umidade e Fonte) e iniciar a varredura contínua. Caso o Wi-Fi seja desconectado, o sistema deve manter o fluxo de dados atestando a redundância da conexão Serial:
+
+```bash
+=== AirStation: Teste Completo de Sensores (Nativo) ===
+Varrendo 24 sensores do sistema...
+ -> Encontrado: Sensor de Particulas PM2.5 (Type: 65537)
+ -> Encontrado: Sensor de Particulas PM10 (Type: 65538)
+...
+Ativando 6 sensores...
+[PM 2.5] Valor:  16.60 ug/m3
+[TEMP  ] Valor:  25.50 C
+```
+
+## 2.4. Comandos de Controle da HAL (Hot-Swap e Troubleshooting)
+
+Para aplicar atualizações na biblioteca sensors.airquality.so sem reiniciar o dispositivo inteiro, é necessário forçar o recarregamento do serviço Multi-HAL do Android. Os comandos variam conforme a arquitetura do ambiente de execução.
+
+**A. Ambiente Simulado (Emulador AOSP / Goldfish)**
+
+
+O emulador utiliza a estrutura genérica do Android. A reinicialização é feita via interrupção do processo em memória, fazendo com que o daemon **`init`** reviva o serviço imediatamente com a nova **`.so`**.
+
+- **Recarregar a HAL (Kill & Auto-Restart):**
+
+```bash
+adb shell killall android.hardware.sensors@2.1-service.multihal
+```
+
+> **`Notas`**: 
+
+> O erro "No such process" indica que o processo já estava inativo ou a nomenclatura exata do serviço no emulador pode diferir levemente, sendo seguro prosseguir para o teste).
+
+
+**B. Hardware Real (Moto G100 "nio" / LineageOS 21)**
+
+Em dispositivos físicos, os serviços de hardware operam sob o regime rigoroso da Vendor Tree (Qualcomm/Motorola). O controle deve ser feito utilizando os manipuladores de propriedades do sistema operacional.
+
+- Parar a HAL (Encerrar o serviço):
+
+```bash
+adb shell stop vendor.sensors-hal-2-1-multihal
+```
+
+- Iniciar a HAL (Subir o serviço):
+
+```bash
+adb shell start vendor.sensors-hal-2-1-multihal
+```
+
+Dica de Troubleshooting: Caso o comando retorne que o serviço não existe, o LineageOS pode ter mapeado o serviço utilizando a versão menor. Neste caso, altere o sufixo de **`2-1`** para **`2-0`** (ex: **`stop vendor.sensors-hal-2-0-multihal`**).
+
+
 
 ## 📚 Notas Técnicas e Resolução de Problemas (Troubleshooting)
 
