@@ -335,110 +335,37 @@ Falhas de Compilação C++ Pós "make clean" (OOM Kill): Ocorreram erros de unde
 - O Bloqueio do Soong no ueventd.rc: Tentativas de enviar o **`ueventd.rc`** via **`PRODUCT_COPY_FILES`** no Makefile falharam porque o Soong tem prioridade sobre o Make e esmaga o arquivo na etapa final da geração da imagem **`vendor.img`**. A saída adotada foi o Hot-Swap via **`adb push`` para o desenvolvimento da HAL.
 
 
+# Parte 2: Integração da Arquitetura Híbrida (SubHal + Sockets TCP)
 
+Esta seção documenta a integração do leitor de rede (`WifiReader`) diretamente na interface oficial do Android (`AirQualitySubHal`), permitindo que o `SensorManager` consuma dados do hardware físico via rede local de forma transparente, através de uma Worker Thread não-bloqueante.
 
-- 4. Script de Compilação (**`Android.bp`**)
+## 2.1. Arquitetura Orientada a Eventos
+A `AirQualitySubHal` foi modificada para herdar a interface `IAirDataListener`. O fluxo de dados opera da seguinte maneira:
+1. O Android solicita a ativação do sensor via método `activate()`.
+2. A HAL aciona o polling do `WifiReader` (1Hz).
+3. Uma Thread isolada faz requisições TCP (`GET DATA`) para o ESP32, lê a resposta e delega a decodificação para a classe `JsonParser`.
+4. Em caso de sucesso, a Thread dispara um callback (`onDataReceived`) de volta para a SubHal.
+5. A SubHal converte o pacote genérico `AirData` para o struct nativo `Event` e repassa ao `SensorService` usando um `ScopedWakelock`.
 
-Define como o código C++ será transformado em binário. É crucial definir as dependências corretas para evitar erros de linkagem (como "missing symbol").
+## 📚 Notas Técnicas e Resolução de Problemas (Troubleshooting)
 
-- **Local:** **`device/devtitans/emulator/sensors/airquality/Android.bp`**
+Durante a integração da camada de rede e da API 2.0 da HAL, os seguintes desafios arquiteturais foram superados:
 
-Configuração Crítica da Biblioteca HAL (**`cc_library_shared`**):
+* **Erro de Linkagem (Undefined Symbol no Teste NDK):**
+  Ao isolarmos o binário de teste (`airquality_test`) da compilação Vendor para driblar o VNDK, o compilador perdeu a referência das implementações das classes de rede.
+  * **Solução:** Foi necessário injetar manualmente o `io/WifiReader.cpp`, o `utils/JsonParser.cpp` e a dependência compartilhada `libjsoncpp` na lista de `srcs` e `shared_libs` do bloco `cc_binary` no `Android.bp`.
 
-```Groovy
-cc_library_shared {
-    name: "sensors.airquality",  // Nome usado no PRODUCT_PACKAGES
-    vendor: true,                // Instala em /vendor/lib64/
-    relative_install_path: "hw", // Instala dentro de hw/ (caminho padrão de HALs)
-    proprietary: true,
+* **SensorManager "Cego" e a Lista de Chamada (`hals.conf`):**
+  Mesmo com a HAL compilada e injetada, o teste do Android (`ASensorManager_getSensorList`) não encontrava os sensores. O daemon `SensorsMultiHal` do Android 14 exige uma lista explícita das bibliotecas autorizadas.
+  * **Solução:** A biblioteca `sensors.airquality.so` deve ser obrigatoriamente declarada no arquivo `/vendor/etc/sensors/hals.conf`. **Cuidado no Emulador:** Sobrescrever esse arquivo cegamente desativa os sensores virtuais do Goldfish. O arquivo foi mesclado contendo os drivers `ranchu` junto com o da AirStation.
 
-    srcs: [
-        "AirQualitySubHal.cpp",
-        "io/SerialReader.cpp",
-        "io/WifiReader.cpp",    // Incluído para suporte híbrido
-        "sensors/AirQualitySensor.cpp",
-        "utils/JsonParser.cpp",
-    ],
+* **Bloqueio Silencioso de Rede (Políticas do SELinux):**
+  Ao testar a Thread Wi-Fi pela SubHal, as políticas restritas do Android impediam a criação de Sockets TCP. Como o hot-swap (`adb push`) não reescreve a `vendor.img`, as regras do arquivo `airquality.te` não são aplicadas ao Kernel em tempo real.
+  * **Solução para Desenvolvimento:** Uso do comando `setenforce 0` (Modo Permissive) após o boot para liberar o tráfego de rede das HALs temporariamente.
 
-    // Bibliotecas Compartilhadas (Shared Libs)
-    // libjsoncpp: Necessária para decodificar o payload do ESP32
-    // libpower: Para gerenciar WakeLocks
-    shared_libs: [
-        "libbase",
-        "liblog",
-        "libutils",
-        "libcutils",
-        "libhidlbase",
-        "libfmq",
-        "libpower",
-        "libjsoncpp", 
-        "android.hardware.sensors@1.0",
-        "android.hardware.sensors@2.0",
-        "android.hardware.sensors@2.0-ScopedWakelock",
-    ],
-
-    // Headers Obrigatórios para Multi-HAL
-    header_libs: [
-        "libhardware_headers",
-        "android.hardware.sensors@2.X-multihal.header",
-    ],
-
-    cflags: [
-        "-Wall",
-        "-Werror",
-        "-Wno-unused-parameter",
-    ],
-}
-```
-
-Configuração da Ferramenta de Teste (**`cc_binary`**):
-
-
-**Nota Importante**: Para o binário de teste **`(airquality_test)`**, NÃO definimos **`vendor: true`**. Isso o classifica como um binário de sistema, permitindo que ele linke com a **`libandroid`** (SensorManager) sem restrições de VNDK(Vendor Native Development Kit), facilitando a depuração via **`adb shell`**.
-
-```Groovy
-cc_binary {
-    name: "airquality_test",
-    srcs: ["simple_test.cpp"],
-    
-    // vendor: true, <--- REMOVIDO para permitir acesso à libandroid
-    
-    shared_libs: [
-        "libandroid", // Acesso ao SensorManager
-        "liblog",
-        "libutils",
-        "libbinder",
-    ],
-    cflags: ["-Wall", "-Werror"],
-}
-```
-
-Próximo Passo
-
-Após ajustar o **`Android.bp`**, rode novamente:
-
-
-```bash
-cd ~/aosp
-source build/envsetup.sh
-lunch devtitans_emulator-eng
-cd ~/aosp/device/devtitans/emulator/sensors/airquality/
-m sensors.airquality airquality_test
-```
-
-Validação Final:
-
-Ao rodar o emulador agora:
-
-```bash
-emulator -writable-system -no-snapshot-load \
-  -qemu \
-  -device qemu-xhci,id=xhci \
-  -device usb-host,bus=xhci.0,vendorid=0x10c4,productid=0xea60 \
-  -device usb-host,bus=xhci.0,vendorid=0x303a,productid=0x1001
-
-```
-
-O log do kernel deverá mostrar os drivers **`cp210x`** sendo carregados nativamente, e o comando **`ls /dev/ttyUSB0`** dentro do adb shell deverá funcionar imediatamente, permitindo que a HAL (em modo USB) se comunique com o ESP32.
+* **A Exigência do Wakelock (Sensors HAL 2.0+):**
+  Ocorreram erros de compilação C++ apontando falha na conversão de `bool` ao enviar eventos para a fila (`mCallback->postEvents`).
+  * **Causa:** Na versão 1.0 era possível passar um booleano de wakeup. Na API 2.X, o Google passou a exigir um objeto de gerenciamento de energia.
+  * **Solução:** Substituição do parâmetro por `mCallback->createScopedWakelock(false)`.
 
 
