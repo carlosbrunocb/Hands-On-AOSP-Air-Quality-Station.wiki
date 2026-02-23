@@ -321,7 +321,7 @@ adb shell ls -lh /dev/ttyACM0
 ```
 
 
-# 📚 Notas Técnicas e Troubleshooting (Registro de Problemas)
+## 📚 Notas Técnicas e Troubleshooting (Registro de Problemas)
 Durante o desenvolvimento para o ambiente simulado, os seguintes bloqueios arquiteturais foram resolvidos:
 
 - **Kernel Lockdown (modprobe negado):** Tentativas de usar **`modprobe cp210x`** no Android 14 falham porque o kernel GKI exige que os módulos sejam assinados criptograficamente no momento da build. A solução definitiva foi alterar os drivers de **`=m`** (módulo dinâmico) para **`=y`** (embutido estaticamente no **`bzImage`**).
@@ -334,18 +334,56 @@ Falhas de Compilação C++ Pós "make clean" (OOM Kill): Ocorreram erros de unde
 
 - O Bloqueio do Soong no ueventd.rc: Tentativas de enviar o **`ueventd.rc`** via **`PRODUCT_COPY_FILES`** no Makefile falharam porque o Soong tem prioridade sobre o Make e esmaga o arquivo na etapa final da geração da imagem **`vendor.img`**. A saída adotada foi o Hot-Swap via **`adb push`` para o desenvolvimento da HAL.
 
-
 # Parte 2: Integração da Arquitetura Híbrida (SubHal + Sockets TCP)
 
-Esta seção documenta a integração do leitor de rede (`WifiReader`) diretamente na interface oficial do Android (`AirQualitySubHal`), permitindo que o `SensorManager` consuma dados do hardware físico via rede local de forma transparente, através de uma Worker Thread não-bloqueante.
+Esta seção documenta a integração do leitor de rede (`WifiReader`) diretamente na interface oficial do Android (`AirQualitySubHal`), permitindo que o `SensorManager` consuma dados do hardware físico via rede local de forma transparente e paralela à conexão USB, através de Worker Threads não-bloqueantes.
 
 ## 2.1. Arquitetura Orientada a Eventos
 A `AirQualitySubHal` foi modificada para herdar a interface `IAirDataListener`. O fluxo de dados opera da seguinte maneira:
 1. O Android solicita a ativação do sensor via método `activate()`.
-2. A HAL aciona o polling do `WifiReader` (1Hz).
-3. Uma Thread isolada faz requisições TCP (`GET DATA`) para o ESP32, lê a resposta e delega a decodificação para a classe `JsonParser`.
+2. A HAL aciona o polling simultâneo do `WifiReader` e do `SerialReader` (1Hz).
+3. Threads isoladas fazem requisições (`GET DATA`) para o ESP32 (via TCP e via `/dev/ttyACM0`), leem as respostas e delegam a decodificação para a classe `JsonParser`.
 4. Em caso de sucesso, a Thread dispara um callback (`onDataReceived`) de volta para a SubHal.
-5. A SubHal converte o pacote genérico `AirData` para o struct nativo `Event` e repassa ao `SensorService` usando um `ScopedWakelock`.
+5. A SubHal converte o pacote genérico `AirData` para o struct nativo `Event` (incluindo o sensor virtual de Fonte de Dados) e repassa ao `SensorService` usando um `ScopedWakelock`.
+
+---
+
+## 2.2. Validação de Baixo Nível (Raw Hardware Test)
+
+Antes de acionar a camada da HAL (C++), é fundamental garantir que o sistema operacional Android enxerga o hardware físico e consegue trocar pacotes básicos de dados sem bloqueios de permissão.
+
+### A. Teste de Comunicação via Cabo USB (Serial)
+Para testar a comunicação direta pelo cabo de cobre, abra duas abas de terminal conectadas ao dispositivo (`adb shell`):
+
+**Terminal 1 (Modo Escuta):**
+Ficará travado ouvindo a porta serial e aguardando a resposta da placa:
+`adb shell 'cat /dev/ttyACM0'`
+
+**Terminal 2 (Modo Envio):**
+Envia a string de gatilho para a placa:
+`adb shell 'echo "GET DATA" > /dev/ttyACM0'`
+
+* **Resultado Esperado:** O Terminal 1 deve imprimir o JSON de resposta (`{"type":"data","src":"serial",...}`) e o display da placa (se houver) deve exibir a tag **SERIAL (Cabo)**.
+
+### B. Teste de Comunicação via Rede (Wi-Fi)
+Para testar o servidor TCP nativo da placa por dentro do Android, utilizamos a ferramenta nativa de rede do Linux (`nc` - Netcat):
+`adb shell 'echo "GET DATA" | nc 192.168.1.219 8080'`
+
+* **Resultado Esperado:** O terminal deve devolver instantaneamente o JSON de resposta (`{"type":"data","src":"wifi",...}`) e o display da placa deve atualizar para a tag **WI-FI (Rede)**.
+
+---
+
+## 2.3. Teste de Sanidade Completo (End-to-End Multissensor)
+
+Para validar a comunicação simultânea de múltiplos sensores através da Arquitetura Híbrida, utilizamos a ferramenta `airquality_full_test`. Este binário em C++ atua como um cliente NDK direto do `SensorManager`, dispensando a necessidade de uma interface gráfica (UI).
+
+**Nota de Compilação (`Android.bp`):** Certifique-se de que o módulo de teste foi devidamente renomeado para `airquality_full_test` no arquivo `Android.bp` e que as dependências de rede e JSON (`io/WifiReader.cpp` e `utils/JsonParser.cpp`) foram incluídas no array `srcs` do binário para evitar erros de *undefined symbol*.
+
+**Execução do Teste:**
+```bash
+adb root
+adb shell airquality_full_test
+```
 
 ## 📚 Notas Técnicas e Resolução de Problemas (Troubleshooting)
 
